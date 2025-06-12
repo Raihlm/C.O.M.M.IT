@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.O.M.M.IT - Your Success Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: whitesmoke;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            color: #4a5568;
+        }
+
+        .task-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .task-input input, .task-input select {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .task-input input:focus, .task-input select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .task-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+            text-decoration: line-through;
+        }
+
+        .priority-high { border-left-color: #e53e3e; }
+        .priority-medium { border-left-color: #d69e2e; }
+        .priority-low { border-left-color: #38a169; }
+
+        .knowledge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .knowledge-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .knowledge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .knowledge-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #718096;
+        }
+
+        .timer {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 20px;
+            margin: 2rem 0;
+        }
+
+        .timer-display {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 1rem 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .timer-display {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo">C.O.M.M.IT</div>
+            <div class="nav-links">
+                <div class="nav-link active" onclick="showPage('dashboard')">Dashboard</div>
+                <div class="nav-link" onclick="showPage('tasks')">Task Manager</div>
+                <div class="nav-link" onclick="showPage('learning')">Learning Hub</div>
+                <div class="nav-link" onclick="showPage('analytics')">Analytics</div>
+                <div class="nav-link" onclick="showPage('timer')">Focus Timer</div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="hero">
+                <h1>Welcome to C.O.M.M.IT</h1>
+                <p>Complete Organization & Management for Modern Individual Transformation</p>
+                <p>Your journey to success starts here! 🚀</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTasks">0</div>
+                    <h3>Total Tasks</h3>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedTasks">0</div>
+                    <h3>Completed</h3>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="studyHours">0</div>
+                    <h3>Study Hours</h3>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="streakDays">1</div>
+                    <h3>Day Streak</h3>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="card">
+                    <h3>🎯 Today's Focus</h3>
+                    <div id="todayFocus">
+                        <div class="task-item">
+                            <span>Persiapan UAS Algoritma</span>
+                            <span class="priority-high">High Priority</span>
+                        </div>
+                        <div class="task-item">
+                            <span>Dicoding Progress Check</span>
+                            <span class="priority-medium">Medium Priority</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Weekly Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 65%"></div>
+                    </div>
+                    <p>65% of weekly goals completed</p>
+                    <p style="margin-top: 1rem;"><strong>Keep it up!</strong> You're on track for an amazing week! 💪</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Page -->
+        <div id="tasks" class="page">
+            <h2 style="color: white; text-align: center; margin-bottom: 2rem;">📝 Task Management</h2>
+            
+            <div class="card">
+                <h3>Add New Task</h3>
+                <div class="task-input">
+                    <input type="text" id="taskTitle" placeholder="Task title...">
+                    <select id="taskPriority">
+                        <option value="low">Low Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+                    <select id="taskCategory">
+                        <option value="study">Study</option>
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="dicoding">Dicoding</option>
+                        <option value="elevate">Elevate</option>
+                    </select>
+                    <button class="btn" onclick="addTask()">Add Task</button>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="card">
+                    <h3>📋 Pending Tasks</h3>
+                    <div class="task-list" id="pendingTasks"></div>
+                </div>
+                <div class="card">
+                    <h3>✅ Completed Tasks</h3>
+                    <div class="task-list" id="completedTasksList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Learning Hub Page -->
+        <div id="learning" class="page">
+            <h2 style="color: white; text-align: center; margin-bottom: 2rem;">🧠 Learning Hub</h2>
+            
+            <div class="knowledge-grid">
+                <div class="knowledge-card" onclick="openLearningModal('economics')">
+                    <div class="knowledge-icon">💰</div>
+                    <h3>Economics & Finance</h3>
+                    <p>Master economic principles, financial literacy, and investment strategies</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 30%"></div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" onclick="openLearningModal('tech')">
+                    <div class="knowledge-icon">💻</div>
+                    <h3>Technology & Programming</h3>
+                    <p>Stay updated with latest tech trends, programming languages, and frameworks</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 45%"></div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" onclick="openLearningModal('datascience')">
+                    <div class="knowledge-icon">📊</div>
+                    <h3>Data Science & AI</h3>
+                    <p>Learn machine learning, data analysis, and artificial intelligence concepts</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 25%"></div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" onclick="openLearningModal('crypto')">
+                    <div class="knowledge-icon">₿</div>
+                    <h3>Cryptocurrency & Blockchain</h3>
+                    <p>Understand digital currencies, blockchain technology, and DeFi</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 15%"></div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" onclick="openLearningModal('softeng')">
+                    <div class="knowledge-icon">⚙️</div>
+                    <h3>Software Engineering</h3>
+                    <p>Best practices, design patterns, and software development methodologies</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%"></div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" onclick="openLearningModal('business')">
+                    <div class="knowledge-icon">🚀</div>
+                    <h3>Business & Entrepreneurship</h3>
+                    <p>Business strategy, startup insights, and entrepreneurial mindset</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 20%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Page -->
+        <div id="analytics" class="page">
+            <h2 style="color: white; text-align: center; margin-bottom: 2rem;">📈 Performance Analytics</h2>
+            
+            <div class="main-grid">
+                <div class="card">
+                    <h3>📊 Study Time Analytics</h3>
+                    <div class="chart-container">
+                        <canvas id="studyChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>🎯 Task Completion Rate</h3>
+                    <div class="chart-container">
+                        <canvas id="taskChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📅 Weekly Overview</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">8.5</div>
+                        <h4>Avg Study Hrs/Day</h4>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">85%</div>
+                        <h4>Task Completion</h4>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">12</div>
+                        <h4>Focus Sessions</h4>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">95%</div>
+                        <h4>Goal Achievement</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timer Page -->
+        <div id="timer" class="page">
+            <h2 style="color: white; text-align: center; margin-bottom: 2rem;">⏰ Focus Timer</h2>
+            
+            <div class="timer">
+                <h3>Pomodoro Focus Session</h3>
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-controls">
+                    <button class="btn" onclick="startTimer()">Start</button>
+                    <button class="btn" onclick="pauseTimer()">Pause</button>
+                    <button class="btn" onclick="resetTimer()">Reset</button>
+                </div>
+                <p style="margin-top: 1rem;">Stay focused and achieve your goals! 🎯</p>
+            </div>
+
+            <div class="main-grid">
+                <div class="card">
+                    <h3>⚡ Quick Sessions</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <button class="btn" onclick="setTimer(25)">Pomodoro (25 min)</button>
+                        <button class="btn" onclick="setTimer(15)">Short Break (15 min)</button>
+                        <button class="btn" onclick="setTimer(30)">Long Break (30 min)</button>
+                        <button class="btn" onclick="setTimer(50)">Deep Work (50 min)</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>📊 Today's Focus Time</h3>
+                    <div class="stat-number" style="font-size: 2rem; margin: 1rem 0;">3h 45m</div>
+                    <p>You're doing great! Keep up the momentum! 💪</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                    <p style="margin-top: 0.5rem;">75% of daily goal (5 hours)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Learning Modal -->
+    <div id="learningModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLearningModal()">&times;</span>
+            <div id="learningContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let tasks = JSON.parse(localStorage.getItem('commitTasks') || '[]');
+        let timerInterval;
+        let timerSeconds = 25 * 60;
+        let isTimerRunning = false;
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Task Management
+        function addTask() {
+            const title = document.getElementById('taskTitle').value;
+            const priority = document.getElementById('taskPriority').value;
+            const category = document.getElementById('taskCategory').value;
+            
+            if (title.trim()) {
+                const task = {
+                    id: Date.now(),
+                    title: title.trim(),
+                    priority,
+                    category,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+                
+                tasks.push(task);
+                localStorage.setItem('commitTasks', JSON.stringify(tasks));
+                
+                document.getElementById('taskTitle').value = '';
+                updateTasksDisplay();
+                updateStats();
+            }
+        }
+
+        function toggleTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                localStorage.setItem('commitTasks', JSON.stringify(tasks));
+                updateTasksDisplay();
+                updateStats();
+            }
+        }
+
+        function deleteTask(taskId) {
+            tasks = tasks.filter(t => t.id !== taskId);
+            localStorage.setItem('commitTasks', JSON.stringify(tasks));
+            updateTasksDisplay();
+            updateStats();
+        }
+
+        function updateTasksDisplay() {
+            const pendingContainer = document.getElementById('pendingTasks');
+            const completedContainer = document.getElementById('completedTasksList');
+            
+            const pendingTasks = tasks.filter(t => !t.completed);
+            const completedTasks = tasks.filter(t => t.completed);
+            
+            pendingContainer.innerHTML = pendingTasks.map(task => `
+                <div class="task-item priority-${task.priority}">
+                    <div>
+                        <strong>${task.title}</strong>
+                        <small style="display: block; color: #718096;">${task.category}</small>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="toggleTask(${task.id})">✓</button>
+                        <button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; background: #e53e3e;" onclick="deleteTask(${task.id})">×</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            completedContainer.innerHTML = completedTasks.map(task => `
+                <div class="task-item completed">
+                    <div>
+                        <strong>${task.title}</strong>
+                        <small style="display: block; color: #718096;">${task.category}</small>
+                    </div>
+                    <button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; background: #e53e3e;" onclick="deleteTask(${task.id})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.completed).length;
+            
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('completedTasks').textContent = completedTasks;
+        }
+
+        // Timer Functions
+        function startTimer() {
+            if (!isTimerRunning) {
+                isTimerRunning = true;
+                timerInterval = setInterval(() => {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                    
+                    if (timerSeconds <= 0) {
+                        pauseTimer();
+                        alert('🎉 Focus session completed! Great job!');
+                        resetTimer();
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 25 * 60;
+            updateTimerDisplay();
+        }
+
+        function setTimer(minutes) {
+            pauseTimer();
+            timerSeconds = minutes * 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Learning Modal
+        function openLearningModal(topic) {
+            const content = getLearningContent(topic);
+            document.getElementById('learningContent').innerHTML = content;
+            document.getElementById('learningModal').style.display = 'block';
+        }
+
+        function closeLearningModal() {
+            document.getElementById('learningModal').style.display = 'none';
+        }
+
+        function getLearningContent(topic) {
+            const contents = {
+                economics: `
+                    <h2>💰 Economics & Finance</h2>
+                    <h3>Key Concepts to Master:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li><strong>Microeconomics:</strong> Supply & demand, market structures, consumer behavior</li>
+                        <li><strong>Macroeconomics:</strong> GDP, inflation, monetary policy, fiscal policy</li>
+                        <li><strong>Personal Finance:</strong> Budgeting, investing, compound interest</li>
+                        <li><strong>Investment Strategies:</strong> Stocks, bonds, mutual funds, real estate</li>
+                        <li><strong>Financial Markets:</strong> How markets work, risk management</li>
+                    </ul>
+                    <h3>🎯 Action Steps:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li>Read "Rich Dad Poor Dad" by Robert Kiyosaki</li>
+                        <li>Start tracking your personal expenses</li>
+                        <li>Learn about Indonesian economy and IHSG</li>
+                        <li>Practice with investment simulators</li>
+                    </ul>
+                `,
+                tech: `
+                    <h2>💻 Technology & Programming</h2>
+                    <h3>Hot Technologies in 2025:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li><strong>Web3 & Blockchain:</strong> Smart contracts, DApps development</li>
+                        <li><strong>AI/ML Integration:</strong> LLMs, computer vision, neural networks</li>
+                        <li><strong>Cloud Native:</strong> Kubernetes, microservices, serverless</li>
+                        <li><strong>Mobile Development:</strong> Flutter, React Native, Swift</li>
+                        <li><strong>DevOps:</strong> CI/CD, Docker, monitoring tools</li>
+                    </ul>
+                    <h3>🎯 Learning Path:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li>Master JavaScript/TypeScript fundamentals</li>
+                        <li>Build full-stack projects with modern frameworks</li>
+                        <li>Contribute to open source projects</li>
+                        <li>Stay updated with tech news and trends</li>
+                    </ul>
+                `,
+                datascience: `
+                    <h2>📊 Data Science & AI</h2>
+                    <h3>Essential Skills:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li><strong>Programming:</strong> Python, R, SQL for data manipulation</li>
+                        <li><strong>Statistics:</strong> Descriptive & inferential statistics, hypothesis testing</li>
+                        <li><strong>Machine Learning:</strong> Supervised/unsupervised learning, deep learning</li>
+                        <li><strong>Data Visualization:</strong> Matplotlib, Seaborn, Tableau, Power BI</li>
+                        <li><strong>Big Data:</strong> Spark, Hadoop, cloud platforms (AWS, GCP)</li>
+                        <li><strong>AI Ethics:</strong> Responsible AI, bias detection, fairness</li>
+                    </ul>
+                    <h3>🎯 Project Ideas:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li>Build a recommendation system</li>
+                        <li>Analyze Indonesian economic data</li>
+                        <li>Create predictive models for stock prices</li>
+                        <li>Work with NLP for Indonesian language</li>
+                    </ul>
+                `,
+                crypto: `
+                    <h2>₿ Cryptocurrency & Blockchain</h2>
+                    <h3>Fundamental Concepts:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li><strong>Blockchain Basics:</strong> Distributed ledger, consensus mechanisms</li>
+                        <li><strong>Cryptocurrencies:</strong> Bitcoin, Ethereum, altcoins</li>
+                        <li><strong>DeFi:</strong> Decentralized finance, yield farming, liquidity pools</li>
+                        <li><strong>NFTs:</strong> Non-fungible tokens, digital ownership</li>
+                        <li><strong>Web3:</strong> Decentralized applications, smart contracts</li>
+                    </ul>
+                    <h3>🎯 Getting Started:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li>Learn about Indonesian crypto regulations</li>
+                        <li>Practice with small amounts on local exchanges</li>
+                        <li>Study successful blockchain projects</li>
+                        <li>Understand risk management in crypto investing</li>
+                    </ul>
+                `,
+                softeng: `
+                    <h2>⚙️ Software Engineering</h2>
+                    <h3>Best Practices:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li><strong>Clean Code:</strong> Readable, maintainable, well-documented code</li>
+                        <li><strong>Design Patterns:</strong> Singleton, Observer, Factory, MVC</li>
+                        <li><strong>Testing:</strong> Unit tests, integration tests, TDD approach</li>
+                        <li><strong>Version Control:</strong> Git workflows, branching strategies</li>
+                        <li><strong>Architecture:</strong> Microservices, monolith, serverless</li>
+                    </ul>
+                    <h3>🎯 Skills to Develop:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li>Code review and collaboration skills</li>
+                        <li>System design and scalability</li>
+                        <li>Performance optimization</li>
+                        <li>Security best practices</li>
+                    </ul>
+                `,
+                business: `
+                    <h2>🚀 Business & Entrepreneurship</h2>
+                    <h3>Key Areas:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li><strong>Business Strategy:</strong> Market analysis, competitive advantage</li>
+                        <li><strong>Startup Fundamentals:</strong> MVP, product-market fit, scaling</li>
+                        <li><strong>Leadership:</strong> Team building, communication, decision making</li>
+                        <li><strong>Marketing:</strong> Digital marketing, branding, customer acquisition</li>
+                        <li><strong>Operations:</strong> Process optimization, supply chain, quality control</li>
+                    </ul>
+                    <h3>🎯 Indonesian Context:</h3>
+                    <ul style="line-height: 1.8; margin: 1rem 0;">
+                        <li>Study successful Indonesian startups (Gojek, Tokopedia)</li>
+                        <li>Understand local market dynamics</li>
+                        <li>Network with local entrepreneurs</li>
+                        <li>Consider social impact and sustainability</li>
+                    </ul>
+                `
+            };
+            return contents[topic] || '<h2>Content not found</h2>';
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTasksDisplay();
+            updateStats();
+            updateTimerDisplay();
+            
+            // Add some sample data for demo
+            if (tasks.length === 0) {
+                const sampleTasks = [
+                    { id: 1, title: 'Review Algoritma untuk UAS', priority: 'high', category: 'study', completed: false, createdAt: new Date().toISOString() },
+                    { id: 2, title: 'Selesaikan modul Dicoding', priority: 'medium', category: 'dicoding', completed: false, createdAt: new Date().toISOString() },
+                    { id: 3, title: 'Baca artikel tentang AI trends', priority: 'low', category: 'personal', completed: true, createdAt: new Date().toISOString() }
+                ];
+                tasks = sampleTasks;
+                localStorage.setItem('commitTasks', JSON.stringify(tasks));
+                updateTasksDisplay();
+                updateStats();
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('learningModal');
+            if (event.target === modal) {
+                closeLearningModal();
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLearningModal();
+            }
+        });
+
+        // Add motivational quotes
+        const motivationalQuotes = [
+            "Success is not final, failure is not fatal: it is the courage to continue that counts. - Winston Churchill",
+            "The way to get started is to quit talking and begin doing. - Walt Disney",
+            "Don't be afraid to give up the good to go for the great. - John D. Rockefeller",
+            "Innovation distinguishes between a leader and a follower. - Steve Jobs",
+            "The future belongs to those who believe in the beauty of their dreams. - Eleanor Roosevelt"
+        ];
+
+        function showMotivation() {
+            const randomQuote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+            alert(`💪 Motivation Time!\n\n${randomQuote}`);
+        }
+
+        // Add daily streak tracking
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const lastActive = localStorage.getItem('commitLastActive');
+            const currentStreak = parseInt(localStorage.getItem('commitStreak') || '0');
+            
+            if (lastActive !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (lastActive === yesterday.toDateString()) {
+                    localStorage.setItem('commitStreak', (currentStreak + 1).toString());
+                } else {
+                    localStorage.setItem('commitStreak', '1');
+                }
+                localStorage.setItem('commitLastActive', today);
+            }
+            
+            document.getElementById('streakDays').textContent = localStorage.getItem('commitStreak') || '1';
+        }
+
+        // Call streak update on load
+        updateStreak();
+
+        // Add sound notification for timer
+        function playNotificationSound() {
+            // Create a simple beep sound using Web Audio API
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Enhanced timer with sound
+        function startTimer() {
+            if (!isTimerRunning) {
+                isTimerRunning = true;
+                timerInterval = setInterval(() => {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                    
+                    if (timerSeconds <= 0) {
+                        pauseTimer();
+                        playNotificationSound();
+                        showMotivation();
+                        resetTimer();
+                        
+                        // Update study hours
+                        const currentHours = parseFloat(localStorage.getItem('commitStudyHours') || '0');
+                        localStorage.setItem('commitStudyHours', (currentHours + 0.5).toString());
+                        document.getElementById('studyHours').textContent = Math.round(currentHours + 0.5);
+                    }
+                }, 1000);
+            }
+        }
+
+        // Load study hours on startup
+        document.getElementById('studyHours').textContent = localStorage.getItem('commitStudyHours') || '0';
+        
+        // Add progress tracking
+        function trackProgress(activity) {
+            const today = new Date().toISOString().split('T')[0];
+            const progressKey = `commitProgress_${today}`;
+            const todayProgress = JSON.parse(localStorage.getItem(progressKey) || '{}');
+            
+            todayProgress[activity] = (todayProgress[activity] || 0) + 1;
+            localStorage.setItem(progressKey, JSON.stringify(todayProgress));
+        }
+
+        // Track when tasks are completed
+        function toggleTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task && !task.completed) {
+                trackProgress('taskCompleted');
+                task.completed = true;
+                localStorage.setItem('commitTasks', JSON.stringify(tasks));
+                updateTasksDisplay();
+                updateStats();
+                
+                // Show celebration
+                setTimeout(() => {
+                    alert('🎉 Task completed! Great job staying committed!');
+                }, 100);
+            } else if (task && task.completed) {
+                task.completed = false;
+                localStorage.setItem('commitTasks', JSON.stringify(tasks));
+                updateTasksDisplay();
+                updateStats();
+            }
+        }
+    </script>
+</body>
+</html>
