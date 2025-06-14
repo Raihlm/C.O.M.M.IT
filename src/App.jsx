@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, BookOpen, TrendingUp, Target, Play, Pause, RotateCcw, Plus, X, Award, Brain, DollarSign, Cpu, Database, Coins, LineChart, CheckCircle2, Circle, Edit3, Trash2, Filter, Search, ChevronRight, Star, User, Settings, Home, Activity } from 'lucide-react';
+import { Calendar, Clock, BookOpen, TrendingUp, Target, Play, Pause, RotateCcw, Plus, X, Award, Brain, DollarSign, Cpu, Database, Coins, LineChart, CheckCircle2, Circle, Edit3, Trash2, Filter, Search, ChevronRight, Star, User, Settings, Home, Activity, Shield, Leaf, Wifi, UserCheck, Users } from 'lucide-react';
 
 const COMMIT = () => {
   // State Management
@@ -87,6 +87,423 @@ const COMMIT = () => {
       color: 'from-teal-500 to-blue-600',
       description: 'Tren teknologi terkini dan dampaknya terhadap industri',
       topics: ['Emerging Technologies', 'Digital Transformation', 'IoT & Edge Computing', 'Future Predictions']
+    },
+    {
+      id: 7,
+      title: 'Cybersecurity Essentials',
+      category: 'Cybersecurity',
+      difficulty: 'Intermediate',
+      duration: '50 min',
+      progress: 20,
+      icon: Shield,
+      color: 'from-gray-500 to-gray-700',
+      description: 'Dasar-dasar keamanan siber, ancaman, dan mitigasi risiko',
+      topics: ['Cyber Threats', 'Network Security', 'Data Protection', 'Incident Response']
+    },
+    {
+      id: 8,
+      tittle: 'web Development with React',
+      category: 'Web Development',
+      difficulty: 'Beginner',
+      duration: '30 min',
+      progress: 10,
+      icon: BookOpen,
+      color: 'from-indigo-500 to-purple-600',
+      description: 'Belajar dasar-dasar pengembangan web menggunakan React.js',
+      topics: ['Introduction to React', 'Components and Props', 'State Management', 'Building a Simple App']
+
+      
+    },
+    {
+      id: 9,
+      title: 'Cloud Computing Fundamentals',
+      category: 'Cloud Computing',
+      difficulty: 'Intermediate',
+      duration: '45 min',
+      progress  : 25,
+      icon: Cpu,
+      color: 'from-blue-600 to-cyan-500',
+      description: 'Memahami konsep dasar cloud computing, layanan, dan arsitektur',
+      topics: ['Cloud Service Models', 'Deployment Models', 'Cloud Security', 'Cost Management']
+    },
+    {
+      id: 10,
+      title: 'Economics & Business Strategy',
+      category: 'Economics',
+      difficulty: 'Advanced',
+      duration: '60 min',
+      progress: 40,
+      icon: DollarSign,
+      color: 'from-green-600 to-teal-500',
+      description: 'Dasar-dasar ekonomi, analisis pasar, dan strategi bisnis',
+      topics: ['Microeconomics', 'Macroeconomics', 'Market Analysis', 'Business Strategy']
+    },
+    {
+      id: 11,
+      title: 'Enterpreneurship',
+      category: 'Business',
+      difficulty: 'Beginner',
+      duration: '50 min',
+      progress: 30,
+      icon: Target,
+      color: 'from-yellow-500 to-orange-400',
+      description: 'Memahami dasar-dasar kewirausahaan, inovasi, dan manajemen bisnis',
+      topics: ['Entrepreneurial Mindset', 'Business Planning', 'Funding Strategies', 'Growth Hacking']
+    },
+    {
+      id: 12,
+      title: 'Psychology & Human Behavior',
+      category: 'Psychology',
+      difficulty: 'Intermediate',
+      duration: '55 min',
+      progress: 70,
+      icon: Brain,
+      color: 'from-purple-500 to-pink-500',
+      description: 'Dasar-dasar psikologi, perilaku manusia, dan aplikasinya dalam kehidupan sehari-hari',
+      topics: ['Introduction to Psychology', 'Cognitive Psychology', 'Behavioral Psychology', 'Social Psychology']
+    },
+    {
+      id: 13,
+      title: 'Humans Biologics',
+      category: 'Biology',
+      difficulty: 'Beginner',
+      duration: '40 min',
+      progress: 20,
+      icon: Cpu,
+      color: 'from-green-500 to-emerald-400',
+      description: 'Memahami dasar-dasar biologi manusia, sistem organ, dan fungsi tubuh',
+      topics: ['Human Anatomy', 'Physiology Basics', 'Cell Biology', 'Genetics']
+
+    },
+    {
+      id: 14,
+      title: 'Environmental Science',
+      category: 'Environment',
+      difficulty: 'Intermediate',
+      duration  : '50 min',
+      progress: 35,
+      icon  : Database,
+      color: 'from-blue-500 to-cyan-400',
+      description: 'Dasar-dasar ilmu lingkungan, ekosistem, dan keberlanjutan',
+      topics: ['Ecosystem Basics', 'Biodiversity', 'Environmental Issues', 'Sustainability Practices']
+    },
+    {
+      id: 15,
+      title: 'Digital Marketing Strategies',
+      category: 'Marketing',
+      difficulty: 'Advanced',
+      duration: '60 min',
+      progress: 50,
+      icon: Target,
+      color: 'from-orange-500 to-yellow-400',
+      description: 'Strategi pemasaran digital, SEO, dan media sosial',
+      topics: ['Digital Marketing Fundamentals', 'SEO Techniques', 'Social Media Marketing', 'Content Strategy']
+    },
+    {
+      id: 16,
+      title: 'Creative Writing & Storytelling',
+      category: 'Writing',
+      difficulty: 'Beginner',
+      duration  : '45 min',
+      progress  : 15,
+      icon: Edit3,
+      color: 'from-pink-500 to-red-400',
+      description: 'Dasar-dasar penulisan kreatif, teknik bercerita, dan pengembangan karakter',
+      topics: ['Introduction to Creative Writing', 'Story Structure', 'Character Development', 'Writing Exercises']
+    },
+    {
+      id: 17,
+      title: 'Public Speaking & Communication',
+      category: 'Communication',
+      difficulty: 'Intermediate',
+      duration: '50 min',
+      progress: 30,
+      icon: User,
+      color: 'from-purple-500 to-indigo-400',
+      description: 'Keterampilan berbicara di depan umum, komunikasi efektif, dan presentasi',
+      topics: ['Public Speaking Basics', 'Effective Communication', 'Presentation Skills', 'Audience Engagement']
+
+    },
+    {
+      id: 18,
+      title: 'Excercise , Healthy lifestyle , Nutrition And Martial Arts',
+      category: 'Fit',
+      difficulty: 'Beginner',
+      duration: '60 min',
+      progress  : 10,
+      icon  : Cpu,
+      color: 'from-green-500 to-emerald-400',
+      description: 'Memahami pentingnya olahraga, gaya hidup sehat, nutrisi, dan seni bela diri',
+      topics: ['Exercise Fundamentals', 'Healthy Eating Habits', 'Martial Arts Basics', 'Mental Well-being']
+    },
+    {
+      id: 19,
+      title: 'Artificial Intelligence in Education',
+      category: 'AI',
+      difficulty: 'Intermediate',
+      duration: '55 min',
+      progress: 25,
+      icon  : Brain,  
+      color: 'from-blue-500 to-cyan-400',
+      description : 'Penerapan AI dalam pendidikan, personalisasi pembelajaran, dan analisis data siswa',
+      topics: ['AI in Education', 'Personalized Learning', 'Data Analytics in Education', 'Future of EdTech']
+    },
+    {
+      id: 20,
+      title: 'Cultural Studies & Global Perspectives',
+      category: 'Culture',
+      difficulty: 'Beginner',
+      duration: '45 min',
+      progress: 20,
+      icon: BookOpen,
+      color: 'from-purple-500 to-pink-400',
+      description: 'Studi budaya, perspektif global, dan dampak sosial',
+      topics: ['Cultural Diversity', 'Globalization Effects', 'Social Issues', 'Cultural Heritage']
+
+    },
+    {
+      id: 21,
+      title: 'Ethics & Philosophy',
+      category: 'Philosophy',
+      difficulty: 'Intermediate',
+      duration: '50 min',
+      progress: 30,
+      icon: Brain,
+      color: 'from-gray-500 to-gray-600',
+      description : 'Dasar-dasar etika, filsafat, dan pemikiran kritis',
+      topics: ['Introduction to Ethics', 'Philosophical Theories', 'Critical Thinking', 'Ethical Dilemmas']
+
+    },
+    {
+      id: 22,
+      title: 'History & Civilization',
+      difficulty: 'Medium',
+      duration: '60 min',
+      progress: 40,
+      icon  : BookOpen,
+      color: 'from-blue-600 to-cyan-500',
+      description: 'Sejarah peradaban manusia, perkembangan budaya, dan peristiwa penting',
+      topics: ['Ancient Civilizations', 'Medieval History', 'Modern Era', 'Cultural Evolution']
+
+    },
+    {
+      id: 23,
+      title: 'Artificial Intelligence in Healthcare',
+      category: 'AI',
+      difficulty: 'Advanced',
+      duration: '65 min',
+      progress: 50,
+      icon: Cpu,
+      color: 'from-green-500 to-emerald-600',
+      description: 'Penerapan AI dalam bidang kesehatan, diagnosis, dan perawatan pasien',
+      topics: ['AI in Healthcare', 'Medical Imaging', 'Predictive Analytics', 'Patient Care Automation']
+    },
+    {
+      id: 24,
+      title: 'Artificial Intelligence in Business',
+      category: 'AI',
+      difficulty  : 'Intermediate',
+      duration: '55 min',
+      progress: 35,
+      icon: DollarSign,
+      color: 'from-yellow-500 to-orange-600',
+      description: 'Penerapan AI dalam bisnis, analisis data, dan pengambilan keputusan',
+      topics: ['AI in Business', 'Data-Driven Decision Making', 'Automation in Business Processes', 'AI Ethics in Business']
+    },
+    {
+      id: 25,
+      title: 'Artificial Intelligence in Art & Creativity',
+      category: 'AI',
+      difficulty: 'Beginner',
+      duration: '50 min',
+      progress: 20, 
+      icon: Edit3,
+      color: 'from-purple-500 to-pink-500',
+      description: 'Penerapan AI dalam seni, desain, dan kreativitas',
+      topics: ['AI in Art', 'Generative Design', 'Creative AI Tools', 'Future of AI in Creativity']
+    },
+    {
+      id: 26,
+      title: 'Artificial Intelligence in Robotics',
+      category: 'AI',
+      difficulty: 'Advanced',
+      duration: '70 min',
+      progress: 45,
+      icon: Cpu,
+      color: 'from-blue-600 to-cyan-600',
+      description: 'Penerapan AI dalam robotika, otomatisasi, dan sistem cerdas',
+      topics: ['AI in Robotics', 'Autonomous Systems', 'Robot Perception', 'Human-Robot Interaction']
+
+    },
+    {
+      id: 27,
+      title: 'Physics & Engineering Fundamentals',
+      category: 'Physics',
+      difficulty: 'Intermediate',
+      duration: '60 min',
+      progress  : 30,
+      icon: Cpu,
+      color: 'from-green-500 to-emerald-500',
+      description: 'Dasar-dasar fisika, prinsip rekayasa, dan aplikasi teknologi',
+      topics: ['Classical Mechanics', 'Electromagnetism', 'Thermodynamics', 'Engineering Principles']
+    },
+    {
+      id: 28,
+      title: 'Chemistry & Materials Science',
+      category: 'Chemistry',
+      difficulty: 'Intermediate',
+      duration: '55 min',
+      progress: 25,
+      icon: Cpu,
+      color: 'from-blue-500 to-cyan-500',
+      description: 'Dasar-dasar kimia, ilmu material, dan aplikasinya dalam teknologi',
+      topics: ['Chemical Reactions', 'Materials Properties', 'Nanotechnology', 'Applications in Industry']
+    },
+    {
+      id: 29,
+      title: 'Mathematics & Statistics',
+      category: 'Mathematics',
+      difficulty: 'Intermediate',
+      duration  : '55 min',
+      progress: 30,
+      icon: BookOpen,
+      color: 'from-purple-500 to-pink-500',
+      description: 'Dasar-dasar matematika, statistik, dan aplikasinya dalam ilmu komputer',
+      topics: ['Algebra Basics', 'Calculus Fundamentals', 'Probability and Statistics', 'Mathematical Modeling']
+    },
+    {
+      id: 30,
+      title: 'Logical Fundamental, Algorithm and Implementation',
+      category: 'Programming',
+      difficulty: 'Intermediate',
+      duration: '50 min',
+      progress: 25,
+      icon: Cpu,
+      color : 'from-blue-500 to-cyan-400',
+      description: 'Dasar-dasar logika, algoritma, dan implementasi dalam pemrograman',
+      topics  : ['Logic Fundamentals', 'Algorithm Design', 'Data Structures', 'Implementation Techniques']
+
+    },
+    {
+      id: 31,
+      title:'Calculus & Advanced Mathematics',
+      category: 'Mathematics',
+      difficulty: 'Advanced',
+      duration: '65 min',
+      progress: 55,
+      icon: BookOpen,
+      color: 'from-purple-500 to-pink-600',
+      description: 'Konsep kalkulus, analisis matematis, dan aplikasinya dalam ilmu komputer, dilengkapi dengan penjelasan yang bisa diimplementasikan di kehidupan nyata',
+      topics: ['Differential Calculus', 'Integral Calculus', 'Multivariable Calculus', 'Applications in Computer Science & Real Life']
+    },
+    {
+      id: 32,
+      title: 'Quantum Computing',
+      category: 'Quantum Computing',
+      difficulty: 'Advanced',
+      duration: '70 min',
+      progress: 40,
+      icon: Cpu,
+      color: 'from-blue-600 to-indigo-500',
+      description: 'Memahami dasar-dasar komputasi kuantum, qubit, dan algoritma kuantum',
+      topics: ['Introduction to Quantum Computing', 'Qubits and Quantum Gates', 'Quantum Algorithms', 'Applications in Cryptography']
+
+    },
+    {
+      id: 33,
+      title: 'Artificial Intelligence in Natural Language Processing',
+      category: 'AI',
+      difficulty: 'Intermediate', 
+      duration: '60 min',
+      progress  : 30,
+      icon: Cpu,
+      color: 'from-teal-500 to-blue-600',
+      description: 'Penerapan AI dalam pemrosesan bahasa alami, analisis teks, dan chatbot',
+      topics: ['NLP Fundamentals', 'Text Analysis', 'Chatbot Development', 'Sentiment Analysis']
+    },
+    {
+      id: 34,
+      title: 'Artificial Intelligence in Computer Vision',
+      category: 'AI',
+      difficulty: 'Intermediate',
+      duration: '60 min',
+      progress: 30,
+      icon: Cpu,
+      color: 'from-teal-500 to-blue-500',
+      description: 'Penerapan AI dalam pengolahan citra, pengenalan wajah, dan visi komputer',
+      topics: ['AI in Computer Vision', 'Image Recognition', 'Object Detection', 'Applications in Industry']
+    },
+    {
+      id: 35,
+      title: 'Artificial Intelligence in Autonomous Systems',
+      category: 'AI',
+      difficulty  : 'Advanced',
+      duration: '75 min',
+      progress: 50,
+      icon: Cpu,
+      color: 'from-green-600 to-teal-500',
+      description: 'Penerapan AI dalam sistem otonom, kendaraan otonom, dan robotika',
+      topics  : ['AI in Autonomous Systems', 'Self-Driving Cars', 'Robotics and Automation', 'Ethical Considerations in Autonomous AI']
+    },
+    {
+      id: 36,
+      title: 'Artificial General Intelligence & Artificial Super Intelligence',
+      category: 'AI',
+      difficulty: 'Advanced',
+      duration: '80 min',
+      progress: 30,
+      icon: Brain,
+      color: 'from-purple-600 to-indigo-500',
+      description: 'Memahami konsep kecerdasan umum buatan (AGI) dan kecerdasan super buatan (ASI), tantangan etis, dan implikasi masa depan',
+      topics: ['Introduction to AGI', 'Challenges in AGI Development', 'Ethical Considerations', 'Future of ASI']
+    },
+    {
+      id: 37,
+      title: 'Renewable Resources',
+      category: 'Environment',
+      difficulty: 'Intermediate',
+      duration: '50 min',
+      progress: 20,
+      icon: Leaf,
+      color: 'from-green-600 to-teal-500',
+      description: 'Memahami sumber daya terbarukan, teknologi energi bersih, dan keberlanjutan lingkungan',
+      topics: ['Types of Renewable Resources', 'Solar and Wind Energy', 'Sustainable Practices', 'Future of Renewable Energy']
+    },
+    {
+      id: 38,
+      title: 'Computer Network',
+      category: 'Networking',
+      difficulty  : 'Intermediate',
+      duration  : '55 min',
+      progress: 25,
+      icon: Wifi,
+      color: 'from-blue-500 to-cyan-400',
+      description: 'Dasar-dasar jaringan komputer, protokol, dan keamanan jaringan',
+      topics: ['Network Fundamentals', 'TCP/IP Protocol Suite', 'Network Security', 'Wireless Networking']
+    },
+    {
+      id: 39,
+      title: 'Life Skills & Personal Development',
+      category: 'Personal Development',
+      difficulty: 'Beginner',
+      duration: '45 min',
+      progress: 15,
+      icon: UserCheck,
+      color: 'from-purple-500 to-pink-400',
+      description: 'Keterampilan hidup, pengembangan diri, dan manajemen waktu',
+      topics: ['Time Management', 'Goal Setting', 'Emotional Intelligence', 'Stress Management']
+    },
+    {
+      id: 40,
+      title: 'Management & Leadership',
+      category: 'Business',
+      difficulty: 'Intermediate',
+      duration: '60 min',
+      progress  : 35,
+      icon: Users,
+      color: 'from-orange-500 to-yellow-400',
+      description: 'Dasar-dasar manajemen, kepemimpinan, dan pengembangan tim',
+      topics: ['Management Principles', 'Leadership Styles', 'Team Dynamics', 'Conflict Resolution']
     }
   ]);
 
