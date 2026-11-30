@@ -24,6 +24,7 @@
   --accent-text: #ff8a4c;
   --accent-soft: rgba(255, 106, 26, 0.13);
   --accent-glow: rgba(255, 106, 26, 0.42);
+  --violet: #8b5cf6; /* refraction secondary: logo ray + laser only */
   --good: #53c556;
   --warn: #fbb315;
   --bad: #eb6263;
@@ -64,6 +65,7 @@
   --accent-text: #c2410c;
   --accent-soft: rgba(255, 106, 26, 0.12);
   --accent-glow: rgba(255, 106, 26, 0.3);
+  --violet: #7c3aed;
   --good: #0a8a1f;
   --warn: #a86f00;
   --bad: #c62f30;
@@ -101,6 +103,7 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+  --color-violet: var(--violet);
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-bad: var(--bad);

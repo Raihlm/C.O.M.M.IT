@@ -1,4 +1,4 @@
-/* Domain types shared by every module of C.O.M.M.IT.
+/* Domain types shared by every module of REFRACT.
  * All timestamps are epoch milliseconds; all calendar days are local "YYYY-MM-DD" keys. */
 
 export type ID = string;
@@ -11,7 +11,8 @@ export interface BaseDoc {
 
 export type Locale = "id" | "en";
 export type ThemePref = "dark" | "light" | "system";
-export type Persona = "coach" | "bestie" | "mentor" | "analyst";
+export const PERSONAS = ["bro", "coach", "mentor", "analyst"] as const;
+export type Persona = (typeof PERSONAS)[number];
 export type AIProviderId = "gemini" | "ollama";
 
 /* ───────────── Profile (users/{uid}/meta/profile) ───────────── */
@@ -22,6 +23,8 @@ export interface Profile extends BaseDoc {
   theme: ThemePref;
   currency: "IDR";
   dailyBudget: number;
+  /** Max share of assets allowed in high-risk holdings (crypto/investment), in %. */
+  maxRiskPct: number;
   aiProvider: AIProviderId;
   persona: Persona;
   ollamaUrl: string;
@@ -104,10 +107,14 @@ export interface DayEntry extends BaseDoc {
 /* ───────────── Knowledge ───────────── */
 export type TopicStatus = "todo" | "learning" | "review" | "mastered";
 
+/** A node in the knowledge skill tree. */
 export interface Topic extends BaseDoc {
   name: string;
   domain: string;
-  level: number; // 0..5
+  confidence: number; // 0..100 — honest self-rated (or AI-audited) confidence
+  /** @deprecated legacy 0..5 mastery level; read through confidenceOf(). */
+  level?: number;
+  parentId?: ID | null; // parent node in the skill tree
   status: TopicStatus;
   notes?: string;
   resources?: string;
@@ -124,6 +131,7 @@ export interface Course extends BaseDoc {
   totalUnits: number;
   doneUnits: number;
   status: "active" | "paused" | "done";
+  lastProgressAt?: number; // last time a unit was completed (abandonment detection)
 }
 
 export interface StudySession extends BaseDoc {
@@ -142,6 +150,7 @@ export interface CaseStudy extends BaseDoc {
   approach?: string;
   solution?: string;
   learned?: string;
+  topicId?: ID | null; // the knowledge node this real-world case exercised
   status: "open" | "solved";
   source?: "manual" | "ai";
 }
@@ -173,6 +182,8 @@ export interface Transaction extends BaseDoc {
   accountId?: ID | null;
   toAccountId?: ID | null;
   note?: string;
+  /** Need vs want — "want" expenses feed the leak detector. Defaults by category. */
+  intent?: "need" | "want";
 }
 
 export type GoalKind = "networth" | "savings" | "debt" | "custom";

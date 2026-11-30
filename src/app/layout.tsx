@@ -13,9 +13,9 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: { default: "C.O.M.M.IT — Every day is a commit", template: "%s · C.O.M.M.IT" },
+  title: { default: "REFRACT — Bend chaos into clarity", template: "%s · REFRACT" },
   description:
-    "A personal operating system for progress tracking, daily reviews, knowledge mapping and money — with an AI coach that remembers where you left off.",
+    "REFRACT is a personal life operating system and AI auditor: traceable activity logs with bare-minimum targets, nightly reviews, a knowledge skill tree, cashflow discipline and a sharp AI mentor.",
 };
 
 export const viewport: Viewport = {
@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before first paint: applies the saved theme and language so there is no flash.
-const prefsScript = `(function(){try{var t=localStorage.getItem("commit-theme")||"dark";if(t==="system"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("commit-locale");if(l)document.documentElement.lang=l}catch(e){}})()`;
+const prefsScript = `(function(){try{var t=localStorage.getItem("refract-theme")||"dark";if(t==="system"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("refract-locale");if(l)document.documentElement.lang=l}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

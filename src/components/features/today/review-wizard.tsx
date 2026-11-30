@@ -13,6 +13,7 @@ import type { DayEntry, Task } from "@/lib/types";
 import { useResetOnOpen } from "@/lib/use-form";
 import { addDaysKey, cn, fmt, formatDay, newId } from "@/lib/utils";
 import { AISuggest } from "./ai-suggest";
+import { COL } from "@/lib/data/collections";
 
 type Fate = "carry" | "drop";
 
@@ -50,7 +51,7 @@ export function ReviewWizard({
   const toast = useToast();
   const tomorrow = today ? addDaysKey(today, 1) : "";
   const { data: tomorrowTasks } = useCollection<Task>(tomorrow ? "tasks" : null, { where: [["date", "==", tomorrow]] });
-  const tomorrowDay = useDoc<DayEntry>("days", tomorrow || null).data;
+  const tomorrowDay = useDoc<DayEntry>(COL.days, tomorrow || null).data;
 
   // Tasks already handled by an earlier review stay out of the carry/drop decision.
   const undone = tasks.filter((x) => !x.done && !x.carried && !x.dropped);
@@ -121,8 +122,8 @@ export function ReviewWizard({
       mood: d.mood,
       score: minimum.length ? Math.round((minDone / minimum.length) * 100) : undefined,
     };
-    ops.push({ type: "set", path: "days", id: today, data: review as Record<string, unknown>, merge: true });
-    ops.push({ type: "set", path: "days", id: tomorrow, data: { date: tomorrow, allowances: d.allowances }, merge: true });
+    ops.push({ type: "set", path: COL.days, id: today, data: review as Record<string, unknown>, merge: true });
+    ops.push({ type: "set", path: COL.days, id: tomorrow, data: { date: tomorrow, allowances: d.allowances }, merge: true });
     try {
       await store.batch(ops);
       toast(r.saved, "success");

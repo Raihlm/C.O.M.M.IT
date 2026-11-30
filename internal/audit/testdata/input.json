@@ -1,0 +1,64 @@
+{
+  "today": "2026-11-30",
+  "windowDays": 14,
+  "dailyBudget": 75000,
+  "maxRiskPct": 20,
+  "days": [
+    { "date": "2026-11-10", "energy": 5, "reviewDone": true, "minimumTotal": 2, "minimumDone": 2 },
+    { "date": "2026-11-20", "reviewDone": false, "minimumTotal": 3, "minimumDone": 0 },
+    { "date": "2026-11-25", "energy": 3, "reviewDone": true, "minimumTotal": 2, "minimumDone": 1 },
+    { "date": "2026-11-27", "energy": 4, "reviewDone": true, "minimumTotal": 2, "minimumDone": 2 },
+    { "date": "2026-11-28", "energy": 1, "reviewDone": true, "minimumTotal": 2, "minimumDone": 0 },
+    { "date": "2026-11-29", "energy": 2, "reviewDone": true, "minimumTotal": 3, "minimumDone": 1 },
+    { "date": "2026-11-30", "energy": 2, "reviewDone": true, "minimumTotal": 3, "minimumDone": 1 }
+  ],
+  "logs": [
+    { "date": "2026-11-05", "hour": 23 },
+    { "date": "2026-11-18", "hour": 10, "minutes": 45 },
+    { "date": "2026-11-26", "hour": 14, "minutes": 90, "trackId": "work" },
+    { "date": "2026-11-28", "hour": 23, "minutes": 30, "trackId": "thesis" },
+    { "date": "2026-11-29", "hour": 1, "minutes": 60 },
+    { "date": "2026-11-30", "hour": 23, "minutes": 25, "trackId": "work" }
+  ],
+  "doneDates": ["2026-11-21", "2026-11-25", "2026-11-27", "2026-11-27", "2026-11-29", "2026-11-30"],
+  "transactions": [
+    { "date": "2026-11-10", "type": "expense", "amount": 30000, "category": "coffee", "want": true, "toRisk": false },
+    { "date": "2026-11-20", "type": "transfer", "amount": 1000000, "category": "invest", "want": false, "toRisk": true },
+    { "date": "2026-11-22", "type": "expense", "amount": 35000, "category": "food", "want": false, "toRisk": false },
+    { "date": "2026-11-25", "type": "income", "amount": 4500000, "category": "salary", "want": false, "toRisk": false },
+    { "date": "2026-11-25", "type": "expense", "amount": 60000, "category": "entertainment", "want": true, "toRisk": false },
+    { "date": "2026-11-25", "type": "expense", "amount": 40000, "category": "food", "want": false, "toRisk": false },
+    { "date": "2026-11-27", "type": "expense", "amount": 45000, "category": "food", "want": false, "toRisk": false },
+    { "date": "2026-11-28", "type": "expense", "amount": 120000, "category": "food", "want": false, "toRisk": false },
+    { "date": "2026-11-28", "type": "expense", "amount": 25000, "category": "coffee", "want": true, "toRisk": false },
+    { "date": "2026-11-29", "type": "expense", "amount": 32000, "category": "coffee", "want": true, "toRisk": false },
+    { "date": "2026-11-29", "type": "expense", "amount": 150000, "category": "shopping", "want": true, "toRisk": false },
+    { "date": "2026-11-29", "type": "expense", "amount": 20000, "category": "transport", "want": false, "toRisk": false },
+    { "date": "2026-11-30", "type": "expense", "amount": 28000, "category": "coffee", "want": true, "toRisk": false },
+    { "date": "2026-11-30", "type": "expense", "amount": 55000, "category": "food", "want": false, "toRisk": false }
+  ],
+  "accounts": [
+    { "risk": false, "debt": false, "value": 7000000 },
+    { "risk": true, "debt": false, "value": 1000000 },
+    { "risk": true, "debt": false, "value": 2000000 },
+    { "risk": false, "debt": true, "value": -2000000000 }
+  ],
+  "topics": [
+    { "confidence": 60, "status": "learning", "lastStudied": "2026-11-28" },
+    { "confidence": 20, "status": "learning", "lastStudied": "2026-11-01" },
+    { "confidence": 15, "status": "todo" },
+    { "confidence": 35, "status": "review", "lastStudied": "2026-11-10" },
+    { "confidence": 20, "status": "learning" },
+    { "confidence": 80, "status": "mastered", "lastStudied": "2026-10-01" }
+  ],
+  "courses": [
+    { "name": "Kelas AI", "status": "active", "doneUnits": 0, "totalUnits": 10, "lastProgress": "2026-11-01" },
+    { "name": "Kelas Cybersecurity", "status": "active", "doneUnits": 3, "totalUnits": 10, "lastProgress": "2026-11-25" },
+    { "name": "Old course", "status": "done", "doneUnits": 10, "totalUnits": 10 }
+  ],
+  "tracks": [
+    { "name": "Skripsi", "status": "active", "lastActivity": "2026-11-10" },
+    { "name": "Kerjaan", "status": "active", "lastActivity": "2026-11-29" },
+    { "name": "Olahraga", "status": "paused" }
+  ]
+}

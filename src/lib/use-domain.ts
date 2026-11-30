@@ -15,11 +15,12 @@ import {
   spendOn,
   type Prices,
 } from "./domain/finance";
-import { isDue } from "./domain/knowledge";
+import { confidenceOf, isDue } from "./domain/knowledge";
 import { commitCounts, streakFrom } from "./domain/progress";
 import { useToday } from "./hooks";
 import type { Account, ActivityLog, Course, DayEntry, Goal, StudySession, Task, Topic, Track, Transaction } from "./types";
 import { dateKey, parseKey } from "./utils";
+import { COL } from "@/lib/data/collections";
 
 /* ───────────── live prices ───────────── */
 export function usePrices(symbols: string[]) {
@@ -47,7 +48,7 @@ export function useFinanceData() {
   const today = useToday();
   const { profile } = useProfile();
   const accounts = useCollection<Account>("accounts");
-  const txs = useCollection<Transaction>("transactions", { orderBy: ["date", "desc"] });
+  const txs = useCollection<Transaction>(COL.transactions, { orderBy: ["date", "desc"] });
   const goals = useCollection<Goal>("goals");
   const symbols = accounts.data.flatMap((a) => (a.type === "crypto" ? (a.holdings ?? []).map((h) => h.symbol) : []));
   const prices = usePrices(symbols);
@@ -75,19 +76,20 @@ export function useFinanceData() {
       totals,
       spentToday,
       budget: profile.dailyBudget,
+      maxRiskPct: profile.maxRiskPct ?? 20,
       daily: today ? dailySpend(txs.data, today, 30) : [],
       byCategory: spendByCategory(txs.data, month),
       goalRows,
     };
-  }, [today, accounts.data, accounts.loading, txs.data, txs.loading, goals.data, goals.loading, prices, profile.dailyBudget]);
+  }, [today, accounts.data, accounts.loading, txs.data, txs.loading, goals.data, goals.loading, prices, profile.dailyBudget, profile.maxRiskPct]);
 }
 
 /* ───────────── progress / streak ───────────── */
 export function useProgressData() {
   const today = useToday();
-  const logs = useCollection<ActivityLog>("logs", { orderBy: ["date", "desc"], limit: 400 });
+  const logs = useCollection<ActivityLog>(COL.logs, { orderBy: ["date", "desc"], limit: 400 });
   const doneTasks = useCollection<Task>("tasks", { where: [["done", "==", true]] });
-  const days = useCollection<DayEntry>("days");
+  const days = useCollection<DayEntry>(COL.days);
   const tracks = useCollection<Track>("tracks");
 
   return useMemo(() => {
@@ -115,10 +117,10 @@ export function useProgressData() {
 /* ───────────── knowledge ───────────── */
 export function useKnowledgeData() {
   const today = useToday();
-  const topics = useCollection<Topic>("topics");
+  const topics = useCollection<Topic>(COL.topics);
   const courses = useCollection<Course>("courses");
   const weekStart = today ? dateKey(startOfWeek(parseKey(today), { weekStartsOn: 1 })) : "0000-00-00";
-  const sessions = useCollection<StudySession>(today ? "studySessions" : null, { where: [["date", ">=", weekStart]] });
+  const sessions = useCollection<StudySession>(today ? COL.studySessions : null, { where: [["date", ">=", weekStart]] });
   return useMemo(() => {
     // "Due" is judged at the end of the current calendar day, so it only changes when the day does.
     const now = today ? parseKey(today).getTime() + 86_399_999 : 0;
@@ -129,7 +131,7 @@ export function useKnowledgeData() {
       sessionsWeek: sessions.data,
       minutesWeek: sessions.data.reduce((s, x) => s + (x.minutes || 0), 0),
       due: topics.data.filter((t) => isDue(t, now)),
-      avgLevel: topics.data.length ? topics.data.reduce((s, t) => s + t.level, 0) / topics.data.length : 0,
+      avgLevel: topics.data.length ? topics.data.reduce((s, t) => s + confidenceOf(t), 0) / topics.data.length : 0,
     };
   }, [today, topics.data, topics.loading, courses.data, sessions.data]);
 }

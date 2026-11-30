@@ -5,11 +5,12 @@ import { useToast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
-import { nextReviewAt } from "@/lib/domain/knowledge";
+import { confidenceOf, nextReviewAt } from "@/lib/domain/knowledge";
 import { useI18n } from "@/lib/prefs";
 import type { Course, StudySession, Topic } from "@/lib/types";
 import { useResetOnOpen } from "@/lib/use-form";
 import { todayKey } from "@/lib/utils";
+import { COL } from "@/lib/data/collections";
 
 export function StudyEditor({
   open,
@@ -24,7 +25,7 @@ export function StudyEditor({
   const s = t.knowledge.study;
   const store = useStore();
   const toast = useToast();
-  const { data: topics } = useCollection<Topic>("topics");
+  const { data: topics } = useCollection<Topic>(COL.topics);
   const { data: courses } = useCollection<Course>("courses");
   const [form, setForm] = useResetOnOpen(open, () => ({
     topicId: defaults?.topicId ?? "",
@@ -48,15 +49,15 @@ export function StudyEditor({
       units: units || undefined,
       notes: form.notes.trim() || undefined,
     };
-    store.add<StudySession>("studySessions", data);
+    store.add<StudySession>(COL.studySessions, data);
     const topic = topics.find((x) => x.id === form.topicId);
     if (topic) {
-      const level = form.levelUp ? Math.min(5, topic.level + 1) : topic.level;
-      store.update<Topic>("topics", topic.id, {
-        level,
+      const confidence = form.levelUp ? Math.min(100, confidenceOf(topic) + 10) : confidenceOf(topic);
+      store.update<Topic>(COL.topics, topic.id, {
+        confidence,
         status: topic.status === "todo" ? "learning" : topic.status,
         lastStudiedAt: now,
-        nextReviewAt: nextReviewAt(level, now),
+        nextReviewAt: nextReviewAt(confidence, now),
         totalMinutes: (topic.totalMinutes ?? 0) + minutes,
         notes: data.notes ? [topic.notes, `${todayKey()}: ${data.notes}`].filter(Boolean).join("\n") : topic.notes,
       });
@@ -64,7 +65,11 @@ export function StudyEditor({
     const course = courses.find((x) => x.id === form.courseId);
     if (course && units) {
       const doneUnits = Math.min(course.totalUnits, course.doneUnits + units);
-      store.update<Course>("courses", course.id, { doneUnits, status: doneUnits >= course.totalUnits ? "done" : course.status });
+      store.update<Course>(COL.courses, course.id, {
+        doneUnits,
+        lastProgressAt: now,
+        status: doneUnits >= course.totalUnits ? "done" : course.status,
+      });
     }
     toast(s.saved, "success");
     onClose();

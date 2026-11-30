@@ -65,16 +65,16 @@ export async function runAgent({
 }
 
 function summarize(name: string, args: Record<string, unknown>) {
-  if (name === "create_tasks" && Array.isArray(args.tasks)) {
+  if (name === "createTodoTasks" && Array.isArray(args.tasks)) {
     return (args.tasks as { title?: string }[])
       .map((t) => t.title)
       .filter(Boolean)
       .slice(0, 4)
       .join(" · ");
   }
-  if (name === "create_log" || name === "upsert_topic") return String(args.title ?? args.name ?? "");
-  if (name === "add_transaction") return `${args.type} ${args.amount} · ${args.category}`;
+  if (name === "createLog" || name === "updateKnowledgeNode") return String(args.title ?? args.name ?? "");
+  if (name === "addTransaction") return `${args.type} ${args.amount} · ${args.category}`;
   if (name === "remember") return String(args.fact ?? "");
-  if (name === "update_task") return args.done === true ? "✓" : "";
+  if (name === "updateTask") return args.done === true ? "✓" : "";
   return "";
 }

@@ -13,11 +13,11 @@ import { buildSystemPrompt } from "@/lib/ai/persona";
 import type { AgentMessage } from "@/lib/ai/providers";
 import { aiErrorMessage, useAI } from "@/lib/ai/use-ai";
 import { useI18n } from "@/lib/prefs";
-import type { AIProviderId, ChatMessageDoc, ChatThread, Persona, ToolTrace } from "@/lib/types";
+import { PERSONAS, type AIProviderId, type ChatMessageDoc, type ChatThread, type Persona, type ToolTrace } from "@/lib/types";
 import { cn, relativeTime } from "@/lib/utils";
 import { Markdown } from "./markdown";
+import { COL, messagesPath } from "@/lib/data/collections";
 
-const PERSONAS: Persona[] = ["coach", "bestie", "mentor", "analyst"];
 
 interface Pending {
   text: string;
@@ -30,10 +30,10 @@ export function CoachView() {
   const store = useStore();
   const ai = useAI();
   const { profile } = useProfile();
-  const { data: threads } = useCollection<ChatThread>("chats", { orderBy: ["updatedAt", "desc"], limit: 60 });
+  const { data: threads } = useCollection<ChatThread>(COL.chats, { orderBy: ["updatedAt", "desc"], limit: 60 });
   const [activeId, setActiveId] = useState<string | null>(null);
   const active = threads.find((x) => x.id === activeId) ?? null;
-  const { data: messages } = useCollection<ChatMessageDoc>(activeId ? `chats/${activeId}/messages` : null, { orderBy: ["createdAt", "asc"] });
+  const { data: messages } = useCollection<ChatMessageDoc>(activeId ? messagesPath(activeId) : null, { orderBy: ["createdAt", "asc"] });
   // Persona/engine follow the open thread (or the profile defaults) unless changed here.
   const [override, setOverride] = useState<{ persona?: Persona; provider?: AIProviderId }>({});
   const persona = override.persona ?? active?.persona ?? profile.persona;
@@ -58,10 +58,10 @@ export function CoachView() {
       setInput("");
       let threadId = activeId;
       if (!threadId) {
-        threadId = store.add<ChatThread>("chats", { title: text.slice(0, 60), persona, provider, lastMessage: text.slice(0, 120) });
+        threadId = store.add<ChatThread>(COL.chats, { title: text.slice(0, 60), persona, provider, lastMessage: text.slice(0, 120) });
         setActiveId(threadId);
       }
-      const path = `chats/${threadId}/messages`;
+      const path = messagesPath(threadId);
       store.add<ChatMessageDoc>(path, { role: "user", content: text });
 
       const history: AgentMessage[] = [
@@ -97,7 +97,7 @@ export function CoachView() {
         });
         const content = res.text || latest || "…";
         store.add<ChatMessageDoc>(path, { role: "assistant", content, tools: res.traces });
-        store.update<ChatThread>("chats", threadId, { lastMessage: content.slice(0, 120), persona, provider });
+        store.update<ChatThread>(COL.chats, threadId, { lastMessage: content.slice(0, 120), persona, provider });
       } catch (e) {
         if (latest) store.add<ChatMessageDoc>(path, { role: "assistant", content: latest, tools: traces });
         const msg = aiErrorMessage(e, t, { ...profile, aiProvider: provider });
@@ -136,8 +136,8 @@ export function CoachView() {
 
   const deleteThread = async (id: string) => {
     if (!confirm(t.common.confirmDelete)) return;
-    const msgs = await store.list<ChatMessageDoc>(`chats/${id}/messages`);
-    await store.batch([...msgs.map((m) => ({ type: "delete" as const, path: `chats/${id}/messages`, id: m.id })), { type: "delete", path: "chats", id }]);
+    const msgs = await store.list<ChatMessageDoc>(messagesPath(id));
+    await store.batch([...msgs.map((m) => ({ type: "delete" as const, path: messagesPath(id), id: m.id })), { type: "delete", path: COL.chats, id }]);
     if (activeId === id) newChat();
   };
 
@@ -196,7 +196,7 @@ export function CoachView() {
               value={persona}
               onChange={(v) => {
                 setOverride((o) => ({ ...o, persona: v }));
-                if (activeId) store.update<ChatThread>("chats", activeId, { persona: v });
+                if (activeId) store.update<ChatThread>(COL.chats, activeId, { persona: v });
               }}
               options={PERSONAS.map((p) => ({ value: p, label: t.coach.personas[p].name }))}
               ariaLabel={t.coach.persona}
@@ -206,7 +206,7 @@ export function CoachView() {
               value={provider}
               onChange={(v) => {
                 setOverride((o) => ({ ...o, provider: v }));
-                if (activeId) store.update<ChatThread>("chats", activeId, { provider: v });
+                if (activeId) store.update<ChatThread>(COL.chats, activeId, { provider: v });
               }}
               options={[
                 { value: "gemini", label: "Gemini" },

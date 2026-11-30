@@ -7,11 +7,13 @@ import { Segmented } from "@/components/ui/bits";
 import { Button } from "@/components/ui/button";
 import { AmountInput, Field, Input, Select } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
+import { defaultIntent } from "@/lib/audit/input";
 import { categoriesFor } from "@/lib/domain/finance";
 import { useI18n } from "@/lib/prefs";
 import type { Account, Transaction, TxType } from "@/lib/types";
 import { useResetOnOpen } from "@/lib/use-form";
 import { cn, todayKey } from "@/lib/utils";
+import { COL } from "@/lib/data/collections";
 
 export function TxEditor({
   open,
@@ -28,16 +30,19 @@ export function TxEditor({
   const f = t.finance.tx;
   const store = useStore();
   const toast = useToast();
-  const { data: accounts } = useCollection<Account>("accounts");
+  const { data: accounts } = useCollection<Account>(COL.accounts);
   const usable = accounts.filter((a) => !a.archived);
 
   const [form, setForm] = useResetOnOpen(open, () => {
     const type = tx?.type ?? defaults?.type ?? "expense";
+    const category = tx?.category ?? defaults?.category ?? categoriesFor(type)[0];
     const fallbackAcc = usable.find((a) => a.type === "bank" || a.type === "cash" || a.type === "ewallet")?.id ?? "";
     return {
       type,
       amount: tx?.amount ?? (null as number | null),
-      category: tx?.category ?? defaults?.category ?? categoriesFor(type)[0],
+      category,
+      intent: tx?.intent ?? defaultIntent(category),
+      intentTouched: !!tx?.intent,
       accountId: tx?.accountId ?? defaults?.accountId ?? fallbackAcc,
       toAccountId: tx?.toAccountId ?? "",
       date: tx?.date ?? todayKey(),
@@ -62,16 +67,17 @@ export function TxEditor({
       toAccountId: form.type === "transfer" ? form.toAccountId || null : null,
       date: form.date || todayKey(),
       note: form.note.trim() || undefined,
+      intent: form.type === "expense" ? form.intent : undefined,
     };
-    if (tx) store.update<Transaction>("transactions", tx.id, data);
-    else store.add<Transaction>("transactions", data);
+    if (tx) store.update<Transaction>(COL.transactions, tx.id, data);
+    else store.add<Transaction>(COL.transactions, data);
     toast(t.common.saved, "success");
     onClose();
   };
 
   const remove = () => {
     if (!tx || !confirm(t.common.confirmDelete)) return;
-    store.remove("transactions", tx.id);
+    store.remove(COL.transactions, tx.id);
     toast(t.common.deleted);
     onClose();
   };
@@ -119,7 +125,7 @@ export function TxEditor({
               <button
                 type="button"
                 key={c}
-                onClick={() => setForm((s) => ({ ...s, category: c }))}
+                onClick={() => setForm((s) => ({ ...s, category: c, intent: s.intentTouched ? s.intent : defaultIntent(c) }))}
                 aria-pressed={form.category === c}
                 className={cn(
                   "h-8 rounded-full border px-3 text-[12.5px] transition-colors",
@@ -133,6 +139,19 @@ export function TxEditor({
             ))}
           </div>
         </Field>
+        {form.type === "expense" && (
+          <Field label={t.finance.intent.label}>
+            <Segmented
+              value={form.intent}
+              onChange={(v) => setForm((s) => ({ ...s, intent: v, intentTouched: true }))}
+              options={[
+                { value: "need", label: t.finance.intent.need },
+                { value: "want", label: t.finance.intent.want },
+              ]}
+              className="self-start"
+            />
+          </Field>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={form.type === "transfer" ? f.from : f.account} htmlFor="tx-acc">
             <Select id="tx-acc" value={form.accountId} onChange={(e) => setForm((s) => ({ ...s, accountId: e.target.value }))}>

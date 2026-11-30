@@ -8,8 +8,8 @@ import type { Locale, ThemePref } from "./types";
 /* Theme + locale live in localStorage and are applied to <html> before paint by the
  * inline script in app/layout.tsx. These module-level stores keep React in sync. */
 
-export const THEME_KEY = "commit-theme";
-export const LOCALE_KEY = "commit-locale";
+export const THEME_KEY = "refract-theme";
+export const LOCALE_KEY = "refract-locale";
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());

@@ -14,14 +14,15 @@ import { useFinanceData, useTodayData } from "@/lib/use-domain";
 import { addDaysKey, cn, fmt, formatDate, formatDay, formatIDR } from "@/lib/utils";
 import { AISuggest } from "./ai-suggest";
 import { ReviewWizard } from "./review-wizard";
+import { COL } from "@/lib/data/collections";
 
 export function TodayView() {
   const { t, locale } = useI18n();
   const store = useStore();
   const quick = useQuick();
   const { today, tasks, done, minimumDone, minimumTotal } = useTodayData();
-  const day = useDoc<DayEntry>("days", today || null).data;
-  const { data: logsToday } = useCollection<ActivityLog>(today ? "logs" : null, { where: [["date", "==", today]] });
+  const day = useDoc<DayEntry>(COL.days, today || null).data;
+  const { data: logsToday } = useCollection<ActivityLog>(today ? COL.logs : null, { where: [["date", "==", today]] });
   const { data: tracks } = useCollection<Track>("tracks");
   const { data: openTasks } = useCollection<Task>("tasks", { where: [["done", "==", false]] });
   const finance = useFinanceData();
@@ -53,7 +54,7 @@ export function TodayView() {
     setDraft("");
   };
 
-  const saveDay = (patch: Partial<DayEntry>) => today && store.set<DayEntry>("days", today, { date: today, ...patch }, { merge: true });
+  const saveDay = (patch: Partial<DayEntry>) => today && store.set<DayEntry>(COL.days, today, { date: today, ...patch }, { merge: true });
   const trackName = (id?: string | null) => tracks.find((x) => x.id === id)?.name;
 
   if (!today) return null;

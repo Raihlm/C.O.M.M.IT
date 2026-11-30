@@ -13,9 +13,11 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { AmountInput, Select } from "@/components/ui/field";
 import { useI18n } from "@/lib/prefs";
 import type { Account, Goal, Transaction, TxType } from "@/lib/types";
+import { useAudit } from "@/lib/audit/use-audit";
 import { useFinanceData } from "@/lib/use-domain";
 import { cn, fmt, formatDay, formatIDR, formatNumber, groupBy } from "@/lib/utils";
 import { AccountEditor, GoalEditor } from "./finance-editors";
+import { CapitalSplit, LeakDetector } from "./finance-cards";
 import { AllocationBar, DailySpendChart, RankedBars } from "./finance-charts";
 
 type Tab = "overview" | "transactions" | "accounts" | "goals";
@@ -113,6 +115,7 @@ export function FinanceView() {
 function Overview() {
   const { t, locale } = useI18n();
   const f = useFinanceData();
+  const { run: audit } = useAudit();
   const [view, setView] = useState<"chart" | "table">("chart");
   const cat = (k: string) => t.finance.categories[k as keyof typeof t.finance.categories] ?? k;
   const anySpend = f.daily.some((d) => d.amount > 0);
@@ -133,6 +136,9 @@ function Overview() {
   const last14 = f.daily.slice(-14);
   const overDays = last14.filter((d) => d.amount > f.budget).length;
   if (overDays) insights.push(fmt(t.finance.insights.overDays, { n: overDays, d: last14.length }));
+  // Cross-pillar: impulse spending on low-energy days (from the audit engine).
+  const lowEnergy = audit?.metrics.lowEnergySpendRatio;
+  if (lowEnergy != null && lowEnergy >= 1) insights.push(fmt(t.finance.insights.lowEnergy, { ratio: lowEnergy.toLocaleString(locale === "id" ? "id-ID" : "en-US", { maximumFractionDigits: 1 }) }));
 
   // Allocation: positive assets, colour follows the account (stable creation order).
   const order = [...f.accounts].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).map((a) => a.id);
@@ -185,16 +191,20 @@ function Overview() {
         )}
       </Card>
 
-      <Card>
-        <CardHeader title={t.finance.overview.categories} />
-        {f.byCategory.length === 0 ? (
-          <Empty>{t.finance.overview.noData}</Empty>
-        ) : (
-          <RankedBars rows={f.byCategory.slice(0, 8).map((c) => ({ key: c.category, label: cat(c.category), amount: c.amount, count: c.count }))} total={f.totals.expense} />
-        )}
-      </Card>
+      <div className="flex min-w-0 flex-col gap-5">
+        <LeakDetector />
+        <Card>
+          <CardHeader title={t.finance.overview.categories} />
+          {f.byCategory.length === 0 ? (
+            <Empty>{t.finance.overview.noData}</Empty>
+          ) : (
+            <RankedBars rows={f.byCategory.slice(0, 8).map((c) => ({ key: c.category, label: cat(c.category), amount: c.amount, count: c.count }))} total={f.totals.expense} />
+          )}
+        </Card>
+      </div>
 
-      <div className="flex flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5">
+        <CapitalSplit />
         <Card>
           <CardHeader title={t.finance.overview.allocation} />
           {parts.length === 0 ? <Empty>{t.finance.overview.noAssets}</Empty> : <AllocationBar parts={parts} />}

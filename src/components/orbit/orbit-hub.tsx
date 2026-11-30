@@ -179,7 +179,7 @@ export function OrbitHub({
                   "flex items-center gap-2 rounded-full border py-1 pl-1 backdrop-blur-md transition-all duration-300",
                   compact || small ? "pr-2.5" : "pr-3.5",
                   isSel
-                    ? "border-accent/70 bg-accent-soft text-ink shadow-[0_0_0_4px_var(--accent-soft),0_12px_40px_-12px_var(--accent-glow)]"
+                    ? "border-accent/70 bg-surface-2 bg-[linear-gradient(var(--accent-soft),var(--accent-soft))] text-ink shadow-[0_0_0_4px_var(--accent-soft),0_12px_40px_-12px_var(--accent-glow)]"
                     : isHot
                       ? "border-line-strong bg-surface-2/95 text-ink"
                       : "border-line bg-surface-2/80 text-ink-2",

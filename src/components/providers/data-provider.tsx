@@ -2,13 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { PENDING_PROFILE_KEY } from "@/lib/auth/adapters";
+import { COL } from "@/lib/data/collections";
 import { DEFAULT_PROFILE } from "@/lib/data/defaults";
 import { FirestoreStore } from "@/lib/data/firestore-store";
 import { LocalStore } from "@/lib/data/local-store";
 import type { DataStore, LiveState, QueryOpts } from "@/lib/data/store";
 import { firebaseEnabled, getFirebase } from "@/lib/firebase/client";
 import { readLocale, readThemePref, setLocalePref, setThemePref, useI18n } from "@/lib/prefs";
-import type { BaseDoc, Profile } from "@/lib/types";
+import { PERSONAS, type BaseDoc, type Profile } from "@/lib/types";
 import { fmt } from "@/lib/utils";
 import { useAuth } from "./auth-provider";
 import { useToast } from "./toast-provider";
@@ -47,7 +48,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
   }, [store, toast, writeErrorText]);
 
-  const profileQuery = store ? store.liveDoc<Profile>("meta", "profile") : null;
+  const profileQuery = store ? store.liveDoc<Profile>(COL.meta, "profile") : null;
   const profileState = useSyncExternalStore(
     profileQuery ? profileQuery.subscribe : noopSubscribe,
     profileQuery ? profileQuery.getSnapshot : () => EMPTY_DOC as LiveState<Profile | null>,
@@ -62,7 +63,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       pending = JSON.parse(sessionStorage.getItem(PENDING_PROFILE_KEY) || "{}");
       sessionStorage.removeItem(PENDING_PROFILE_KEY);
     } catch {}
-    store.set<Profile>("meta", "profile", {
+    store.set<Profile>(COL.meta, "profile", {
       ...DEFAULT_PROFILE,
       displayName: pending.displayName || user.displayName || pending.username || "",
       username: pending.username || user.username || undefined,
@@ -81,14 +82,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (p.theme && p.theme !== readThemePref()) setThemePref(p.theme);
   }, [profileState.data, uid]);
 
-  const profile = useMemo<Profile>(
-    () => ({ ...DEFAULT_PROFILE, id: "profile", ...(profileState.data ?? {}), displayName: profileState.data?.displayName || user?.displayName || "" }),
-    [profileState.data, user?.displayName],
-  );
+  const profile = useMemo<Profile>(() => {
+    const p: Profile = { ...DEFAULT_PROFILE, id: "profile", ...(profileState.data ?? {}), displayName: profileState.data?.displayName || user?.displayName || "" };
+    // Profiles saved before the persona rename can carry an id that no longer exists.
+    return PERSONAS.includes(p.persona) ? p : { ...p, persona: DEFAULT_PROFILE.persona };
+  }, [profileState.data, user?.displayName]);
 
   const updateProfile = useCallback(
     (patch: Partial<Profile>) => {
-      store?.set<Profile>("meta", "profile", patch, { merge: true });
+      store?.set<Profile>(COL.meta, "profile", patch, { merge: true });
     },
     [store],
   );

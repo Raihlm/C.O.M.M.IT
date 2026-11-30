@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "metrics": {
+    "windowDays": 14,
+    "activeDays": 8,
+    "consistency": 0.571,
+    "minimumHitRate": 0.361,
+    "minimumDays": 6,
+    "reviews": 5,
+    "reviewRate": 0.357,
+    "avgEnergy": 2.4,
+    "lowEnergyStreak": 3,
+    "lateLogs": 3,
+    "totalExpense": 610000,
+    "avgDailySpend": 43571,
+    "spendDays": 6,
+    "daysOverBudget": 4,
+    "daysOver100k": 2,
+    "leakTotal": 295000,
+    "leakCount": 5,
+    "leakShare": 0.484,
+    "topLeakCategory": "shopping",
+    "lowEnergySpendRatio": 1.98,
+    "assets": 10000000,
+    "riskValue": 3000000,
+    "riskShare": 0.3,
+    "riskInflow": 1000000,
+    "topics": 6,
+    "avgConfidence": 38.3,
+    "staleTopics": 3,
+    "abandonedCourses": [
+      "Kelas AI"
+    ],
+    "staleTracks": [
+      "Skripsi"
+    ]
+  },
+  "scores": {
+    "overall": 29,
+    "activity": 47,
+    "knowledge": 24,
+    "cashflow": 40,
+    "wellbeing": 6
+  },
+  "flags": [
+    {
+      "id": "burnout_risk",
+      "severity": "critical",
+      "pillar": "wellbeing",
+      "params": {
+        "n": 3
+      }
+    },
+    {
+      "id": "late_nights",
+      "severity": "warn",
+      "pillar": "wellbeing",
+      "params": {
+        "n": 3,
+        "d": 14
+      }
+    },
+    {
+      "id": "minimum_slipping",
+      "severity": "warn",
+      "pillar": "activity",
+      "params": {
+        "pct": 36,
+        "d": 14
+      }
+    },
+    {
+      "id": "stale_tracks",
+      "severity": "info",
+      "pillar": "activity",
+      "params": {
+        "names": "Skripsi",
+        "days": 7
+      }
+    },
+    {
+      "id": "spending_leak",
+      "severity": "critical",
+      "pillar": "cashflow",
+      "params": {
+        "pct": 48,
+        "amount": 295000,
+        "category": "shopping"
+      }
+    },
+    {
+      "id": "over_budget",
+      "severity": "warn",
+      "pillar": "cashflow",
+      "params": {
+        "n": 4,
+        "d": 6
+      }
+    },
+    {
+      "id": "impulse_low_energy",
+      "severity": "warn",
+      "pillar": "cashflow",
+      "params": {
+        "ratio": 1.98
+      }
+    },
+    {
+      "id": "high_risk_allocation",
+      "severity": "warn",
+      "pillar": "cashflow",
+      "params": {
+        "pct": 30,
+        "limit": 20
+      }
+    },
+    {
+      "id": "risk_inflow",
+      "severity": "warn",
+      "pillar": "cashflow",
+      "params": {
+        "amount": 1000000,
+        "d": 14
+      }
+    },
+    {
+      "id": "abandoned_course",
+      "severity": "warn",
+      "pillar": "knowledge",
+      "params": {
+        "names": "Kelas AI",
+        "days": 14
+      }
+    },
+    {
+      "id": "stale_topics",
+      "severity": "info",
+      "pillar": "knowledge",
+      "params": {
+        "n": 3,
+        "days": 14
+      }
+    }
+  ]
+}

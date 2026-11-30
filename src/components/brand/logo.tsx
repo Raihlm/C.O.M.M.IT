@@ -1,12 +1,15 @@
 import { cn } from "@/lib/utils";
 
-/** Isometric cube glyph — the molten top face is the "commit". */
+/** Prism glyph: a beam enters, bends through the prism and leaves split into amber and violet. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("size-6", className)} aria-hidden>
-      <path d="M16 2.5 28.5 9.6 16 16.8 3.5 9.6Z" fill="var(--accent)" />
-      <path d="M3.5 9.6 16 16.8v12.7L3.5 22.3Z" fill="currentColor" opacity="0.92" />
-      <path d="M28.5 9.6 16 16.8v12.7l12.5-7.2Z" fill="currentColor" opacity="0.5" />
+      <path d="M1.2 19.6 8.7 17.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.5" />
+      <path d="M16 3.5 4 25.5h12Z" fill="currentColor" />
+      <path d="M16 3.5 28 25.5H16Z" fill="currentColor" opacity="0.55" />
+      <path d="M8.7 17.1 22.4 15.4" stroke="var(--accent)" strokeWidth="1.3" strokeLinecap="round" opacity="0.9" />
+      <path d="M22.4 15.4 31 11.6" stroke="var(--accent)" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M23.1 16.7 31 19.3" stroke="var(--violet)" strokeWidth="1.9" strokeLinecap="round" />
     </svg>
   );
 }
@@ -15,7 +18,7 @@ export function Logo({ className, markClassName }: { className?: string; markCla
   return (
     <span className={cn("inline-flex items-center gap-2.5 text-ink", className)}>
       <LogoMark className={markClassName} />
-      <span className="font-mono text-[13px] font-medium tracking-[0.2em]">C.O.M.M.IT</span>
+      <span className="font-mono text-[13px] font-medium tracking-[0.24em]">REFRACT</span>
     </span>
   );
 }

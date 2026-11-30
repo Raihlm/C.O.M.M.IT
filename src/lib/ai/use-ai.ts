@@ -53,8 +53,8 @@ export async function suggestTasks(
   ai: ReturnType<typeof useAI>,
   opts: { date: string; note?: string; signal?: AbortSignal },
 ): Promise<{ title: string; isMinimum: boolean }[]> {
-  const overview = await runTool("get_overview", {}, ai.toolCtx).catch(() => ({}));
-  const tracks = await runTool("list_tracks", {}, ai.toolCtx).catch(() => []);
+  const overview = await runTool("getOverview", {}, ai.toolCtx).catch(() => ({}));
+  const tracks = await runTool("listTracks", {}, ai.toolCtx).catch(() => []);
   const lang = ai.locale === "id" ? "Indonesian (casual)" : "English";
   const system = buildSystemPrompt({ profile: ai.profile, persona: ai.profile.persona, locale: ai.locale }) + "\n\nRespond with JSON only.";
   const prompt = `Propose the task plan for ${opts.date}.

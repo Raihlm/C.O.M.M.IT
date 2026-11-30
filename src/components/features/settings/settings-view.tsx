@@ -16,8 +16,9 @@ import { listOllamaModels } from "@/lib/ai/providers";
 import { USER_COLLECTIONS } from "@/lib/data/defaults";
 import type { BatchOp } from "@/lib/data/store";
 import { useI18n, useTheme } from "@/lib/prefs";
-import type { AIProviderId, BaseDoc, Locale, Persona, ThemePref } from "@/lib/types";
+import { PERSONAS, type AIProviderId, type BaseDoc, type Locale, type Persona, type ThemePref } from "@/lib/types";
 import { downloadJSON, fmt, todayKey } from "@/lib/utils";
+import { COL, messagesPath } from "@/lib/data/collections";
 
 function Section({ title, children, desc }: { title: string; children: ReactNode; desc?: string }) {
   return (
@@ -82,15 +83,15 @@ export function SettingsView() {
     const data: Record<string, BaseDoc[]> = {};
     for (const col of USER_COLLECTIONS) data[col] = await store.list(col);
     const chatMessages: Record<string, BaseDoc[]> = {};
-    for (const c of data.chats ?? []) chatMessages[c.id] = await store.list(`chats/${c.id}/messages`);
-    downloadJSON(`commit-export-${todayKey()}.json`, { app: "C.O.M.M.IT", version: 1, exportedAt: new Date().toISOString(), data, chatMessages });
+    for (const c of data.chats ?? []) chatMessages[c.id] = await store.list(messagesPath(c.id));
+    downloadJSON(`refract-export-${todayKey()}.json`, { app: "REFRACT", version: 1, exportedAt: new Date().toISOString(), data, chatMessages });
     toast(s.data.exported, "success");
   };
 
   const importAll = async (file: File) => {
     try {
       const json = JSON.parse(await file.text()) as { app?: string; data?: Record<string, BaseDoc[]>; chatMessages?: Record<string, BaseDoc[]> };
-      if (json.app !== "C.O.M.M.IT" || !json.data) throw new Error("bad file");
+      if (json.app !== "REFRACT" || !json.data) throw new Error("bad file");
       const ops: BatchOp[] = [];
       for (const col of USER_COLLECTIONS) {
         for (const d of json.data[col] ?? []) {
@@ -101,7 +102,7 @@ export function SettingsView() {
       for (const [chatId, msgs] of Object.entries(json.chatMessages ?? {})) {
         for (const m of msgs) {
           const { id, ...rest } = m;
-          if (id) ops.push({ type: "set", path: `chats/${chatId}/messages`, id, data: rest as Record<string, unknown> });
+          if (id) ops.push({ type: "set", path: messagesPath(chatId), id, data: rest as Record<string, unknown> });
         }
       }
       await store.batch(ops);
@@ -116,12 +117,12 @@ export function SettingsView() {
     for (const col of USER_COLLECTIONS) {
       const docs = await store.list(col);
       for (const d of docs) {
-        if (col === "meta") continue;
-        if (col === "chats") for (const m of await store.list(`chats/${d.id}/messages`)) ops.push({ type: "delete", path: `chats/${d.id}/messages`, id: m.id });
+        if (col === COL.meta) continue;
+        if (col === COL.chats) for (const m of await store.list(messagesPath(d.id))) ops.push({ type: "delete", path: messagesPath(d.id), id: m.id });
         ops.push({ type: "delete", path: col, id: d.id });
       }
     }
-    ops.push({ type: "set", path: "meta", id: "profile", data: { onboarded: false, memories: [] }, merge: true });
+    ops.push({ type: "set", path: COL.meta, id: "profile", data: { onboarded: false, memories: [] }, merge: true });
     await store.batch(ops);
     setWipe(false);
     setWipeText("");
@@ -193,7 +194,7 @@ export function SettingsView() {
             </Field>
             <Field label={s.ai.persona}>
               <Select value={profile.persona} onChange={(e) => updateProfile({ persona: e.target.value as Persona })}>
-                {(["coach", "bestie", "mentor", "analyst"] as Persona[]).map((p) => (
+                {PERSONAS.map((p) => (
                   <option key={p} value={p}>
                     {t.coach.personas[p].name} — {t.coach.personas[p].desc}
                   </option>
@@ -266,6 +267,20 @@ export function SettingsView() {
             </Field>
             <Field label={s.finance.currency}>
               <Input value="IDR — Rupiah" disabled readOnly />
+            </Field>
+            <Field label={s.finance.maxRisk} hint={s.finance.maxRiskHint} className="sm:col-span-2">
+              <SavedInput
+                type="number"
+                min={0}
+                max={100}
+                inputMode="numeric"
+                className="max-w-40"
+                value={String(profile.maxRiskPct ?? 20)}
+                onSave={(v) => {
+                  const pct = Math.round(Number(v));
+                  if (Number.isFinite(pct) && pct >= 0 && pct <= 100) updateProfile({ maxRiskPct: pct });
+                }}
+              />
             </Field>
           </div>
         </Section>

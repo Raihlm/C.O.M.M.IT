@@ -6,7 +6,7 @@ export function Cube3D({
   size = 96,
   spinning = true,
   className,
-  label = "COMMIT",
+  label = "REFRACT",
   intensity = 1,
 }: {
   size?: number;
@@ -84,8 +84,10 @@ export function Cube3D({
           </span>
         </div>
         <div style={{ position: "absolute", inset: 0, transform: `rotateX(90deg) translateZ(${half + 0.5}px)`, backfaceVisibility: "hidden" }}>
-          <svg viewBox="0 0 32 32" className="absolute left-[14%] top-[14%]" style={{ width: size * 0.24 }}>
-            <path d="M6 8h20v4H10v8h16v4H6Z" fill="#ff8a4c" />
+          <svg viewBox="0 0 32 32" className="absolute left-[14%] top-[14%]" style={{ width: size * 0.26 }}>
+            <path d="M16 5 27 25H5Z" fill="#ffd9c2" opacity="0.9" />
+            <path d="M19 15.5 30 11.5" stroke="#ff8a4c" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M19.6 17.4 30 20.5" stroke="#a78bfa" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
         </div>
       </div>

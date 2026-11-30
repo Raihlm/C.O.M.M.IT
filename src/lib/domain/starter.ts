@@ -3,6 +3,7 @@ import type { BatchOp } from "../data/store";
 import type { Account, Course, DayEntry, Goal, Locale, Profile, Task, Topic, Track } from "../types";
 import { dateKey, newId, todayKey } from "../utils";
 import { nextReviewAt } from "./knowledge";
+import { COL } from "@/lib/data/collections";
 
 /** Starter setup derived from the owner's notes (REQUIREMENT.MD). Everything stays editable. */
 export interface StarterOptions {
@@ -49,13 +50,13 @@ const COPY = {
       { name: "Olahraga", category: "health", goal: "Olahraga rutin setelah pulang", doneCriteria: "Minimal 15 menit, 4x seminggu" },
     ],
     topics: [
-      { name: "Fullstack web (React / Next.js)", domain: "Software Engineering", level: 3, status: "learning" },
-      { name: "Struktur data & algoritma", domain: "Dasar Pemrograman", level: 1, status: "learning", notes: "Baru bisa Two Sum pakai hash map. Latihan pakai kasus nyata, bukan soal generik." },
-      { name: "Arsitektur transformer", domain: "AI / ML", level: 1, status: "todo" },
-      { name: "Dasar machine learning", domain: "AI / ML", level: 2, status: "learning" },
-      { name: "Dasar system design", domain: "System Design", level: 1, status: "todo" },
-      { name: "Web security (OWASP Top 10)", domain: "Cybersecurity", level: 1, status: "learning" },
-      { name: "Dasar jaringan komputer", domain: "Cybersecurity", level: 1, status: "todo" },
+      { name: "Fullstack web (React / Next.js)", domain: "Software Engineering", confidence: 60, status: "learning" },
+      { name: "Struktur data & algoritma", domain: "Dasar Pemrograman", confidence: 20, status: "learning", notes: "Baru bisa Two Sum pakai hash map. Latihan pakai kasus nyata, bukan soal generik." },
+      { name: "Arsitektur transformer", domain: "AI / ML", confidence: 15, status: "todo", parent: "Dasar machine learning" },
+      { name: "Dasar machine learning", domain: "AI / ML", confidence: 35, status: "learning" },
+      { name: "Dasar system design", domain: "System Design", confidence: 15, status: "todo" },
+      { name: "Web security (OWASP Top 10)", domain: "Cybersecurity", confidence: 20, status: "learning" },
+      { name: "Dasar jaringan komputer", domain: "Cybersecurity", confidence: 20, status: "todo" },
     ],
     courses: ["Kelas AI — vinteclearning", "Kelas Cybersecurity — vinteclearning"],
     accounts: { bank: "Rekening utama", btc: "Binance · BTC", usdt: "Binance · USDT", debt: "Utang" },
@@ -74,13 +75,13 @@ const COPY = {
       { name: "Workout", category: "health", goal: "Work out after getting home", doneCriteria: "At least 15 minutes, 4× a week" },
     ],
     topics: [
-      { name: "Fullstack web (React / Next.js)", domain: "Software Engineering", level: 3, status: "learning" },
-      { name: "Data structures & algorithms", domain: "Programming Fundamentals", level: 1, status: "learning", notes: "Can solve Two Sum with a hash map. Practice with real cases, not generic puzzles." },
-      { name: "Transformer architecture", domain: "AI / ML", level: 1, status: "todo" },
-      { name: "Machine learning fundamentals", domain: "AI / ML", level: 2, status: "learning" },
-      { name: "System design fundamentals", domain: "System Design", level: 1, status: "todo" },
-      { name: "Web security (OWASP Top 10)", domain: "Cybersecurity", level: 1, status: "learning" },
-      { name: "Networking fundamentals", domain: "Cybersecurity", level: 1, status: "todo" },
+      { name: "Fullstack web (React / Next.js)", domain: "Software Engineering", confidence: 60, status: "learning" },
+      { name: "Data structures & algorithms", domain: "Programming Fundamentals", confidence: 20, status: "learning", notes: "Can solve Two Sum with a hash map. Practice with real cases, not generic puzzles." },
+      { name: "Transformer architecture", domain: "AI / ML", confidence: 15, status: "todo", parent: "Machine learning fundamentals" },
+      { name: "Machine learning fundamentals", domain: "AI / ML", confidence: 35, status: "learning" },
+      { name: "System design fundamentals", domain: "System Design", confidence: 15, status: "todo" },
+      { name: "Web security (OWASP Top 10)", domain: "Cybersecurity", confidence: 20, status: "learning" },
+      { name: "Networking fundamentals", domain: "Cybersecurity", confidence: 20, status: "todo" },
     ],
     courses: ["AI class — vinteclearning", "Cybersecurity class — vinteclearning"],
     accounts: { bank: "Main account", btc: "Binance · BTC", usdt: "Binance · USDT", debt: "Debt" },
@@ -103,7 +104,7 @@ export function buildStarter(o: StarterOptions, locale: Locale): BatchOp[] {
   const profilePatch: Partial<Profile> = { onboarded: true };
   if (o.profile) profilePatch.aboutMe = c.about;
   if (o.finance) profilePatch.dailyBudget = o.budget;
-  ops.push({ type: "set", path: "meta", id: "profile", data: profilePatch as Record<string, unknown>, merge: true });
+  ops.push({ type: "set", path: COL.meta, id: "profile", data: profilePatch as Record<string, unknown>, merge: true });
 
   if (o.tracks) {
     for (const tr of c.tracks) {
@@ -115,23 +116,26 @@ export function buildStarter(o: StarterOptions, locale: Locale): BatchOp[] {
         doneCriteria: tr.doneCriteria,
         stage: "stage" in tr ? tr.stage : undefined,
         progress: 0,
+        lastActivityAt: now,
       };
       set("tracks", data as Record<string, unknown>);
     }
   }
 
   if (o.knowledge) {
+    const topicIds = new Map<string, string>(c.topics.map((tp) => [tp.name, newId()]));
     for (const tp of c.topics) {
       const data: Omit<Topic, "id"> = {
         name: tp.name,
         domain: tp.domain,
-        level: tp.level,
+        confidence: tp.confidence,
+        parentId: "parent" in tp ? (topicIds.get(tp.parent) ?? null) : null,
         status: tp.status,
         notes: "notes" in tp ? tp.notes : undefined,
-        nextReviewAt: tp.status === "learning" ? nextReviewAt(tp.level, now) : undefined,
+        nextReviewAt: tp.status === "learning" ? nextReviewAt(tp.confidence, now) : undefined,
         totalMinutes: 0,
       };
-      set("topics", data as Record<string, unknown>);
+      set(COL.topics, data as Record<string, unknown>, topicIds.get(tp.name));
     }
     for (const name of c.courses) {
       const data: Omit<Course, "id"> = {
@@ -142,6 +146,7 @@ export function buildStarter(o: StarterOptions, locale: Locale): BatchOp[] {
         totalUnits: 10,
         doneUnits: 0,
         status: "active",
+        lastProgressAt: now,
       };
       set("courses", data as Record<string, unknown>);
     }
@@ -169,7 +174,7 @@ export function buildStarter(o: StarterOptions, locale: Locale): BatchOp[] {
       set("tasks", data as Record<string, unknown>);
     }
     const day: Partial<DayEntry> = { date: today, allowances: [c.allowance] };
-    ops.push({ type: "set", path: "days", id: today, data: day as Record<string, unknown>, merge: true });
+    ops.push({ type: "set", path: COL.days, id: today, data: day as Record<string, unknown>, merge: true });
   }
 
   return ops;

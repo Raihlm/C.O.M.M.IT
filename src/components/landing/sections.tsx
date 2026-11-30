@@ -8,8 +8,8 @@ import {
   Cpu,
   Cloud,
   Route,
+  ScanSearch,
   Sparkles,
-  Target,
   Wallet,
   Wrench,
 } from "lucide-react";
@@ -20,7 +20,7 @@ import { OrbitHub, type OrbitNode } from "@/components/orbit/orbit-hub";
 import { ArrowPill } from "@/components/ui/button";
 import { SectionLabel } from "@/components/ui/card";
 import { useI18n } from "@/lib/prefs";
-import type { Persona } from "@/lib/types";
+import { PERSONAS } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { FadeUp, RevealText } from "./reveal-text";
 
@@ -57,14 +57,14 @@ export function AboutSection() {
 }
 
 /* ───────────── 02 · Modules (orbit) ───────────── */
-const MODULE_IDS = ["today", "progress", "knowledge", "finance", "goals", "coach"] as const;
+const MODULE_IDS = ["today", "progress", "knowledge", "finance", "audit", "coach"] as const;
 type ModuleId = (typeof MODULE_IDS)[number];
 const MODULE_ICONS: Record<ModuleId, React.ReactNode> = {
   today: <CalendarCheck className="size-3.5" />,
   progress: <Route className="size-3.5" />,
   knowledge: <BrainCircuit className="size-3.5" />,
   finance: <Wallet className="size-3.5" />,
-  goals: <Target className="size-3.5" />,
+  audit: <ScanSearch className="size-3.5" />,
   coach: <Bot className="size-3.5" />,
 };
 
@@ -246,7 +246,6 @@ export function FlowSection() {
 }
 
 /* ───────────── 04 · Coach personas ───────────── */
-const PERSONAS: Persona[] = ["coach", "bestie", "mentor", "analyst"];
 
 export function CoachSection() {
   const { t } = useI18n();
@@ -316,7 +315,7 @@ export function CoachSection() {
               </div>
             </div>
             <div className="mt-6 flex flex-wrap gap-1.5">
-              <span className="rounded-full bg-surface-3 px-2.5 py-1 text-[11.5px] text-ink-2">C.O.M.M.IT AI</span>
+              <span className="rounded-full bg-surface-3 px-2.5 py-1 text-[11.5px] text-ink-2">REFRACT AI</span>
               <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[11.5px] text-accent-text">{t.coach.personas[p].name}</span>
             </div>
           </div>

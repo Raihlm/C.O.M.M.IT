@@ -187,7 +187,7 @@ function Splash() {
     <div className="grid min-h-dvh place-items-center bg-bg">
       <div className="flex flex-col items-center gap-4">
         <LogoMark className="size-10 animate-[pulse-soft_1.6s_ease-in-out_infinite] text-ink" />
-        <span className="micro text-ink-3">C.O.M.M.IT</span>
+        <span className="micro text-ink-3">REFRACT</span>
       </div>
     </div>
   );
@@ -211,7 +211,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="min-h-dvh bg-bg">
         {/* desktop sidebar */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-line bg-bg px-4 pb-4 pt-6 lg:flex">
-          <Link href="/" className="mb-7 px-2" aria-label="C.O.M.M.IT">
+          <Link href="/" className="mb-7 px-2" aria-label="REFRACT">
             <Logo />
           </Link>
           <div className="mb-6">
@@ -233,7 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button onClick={() => setDrawer(true)} className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-surface-2" aria-label={t.nav.menu}>
             <Menu className="size-5" />
           </button>
-          <Link href="/dashboard" aria-label="C.O.M.M.IT">
+          <Link href="/dashboard" aria-label="REFRACT">
             <Logo />
           </Link>
           <QuickAddMenu compact />

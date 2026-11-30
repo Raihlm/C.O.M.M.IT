@@ -52,13 +52,18 @@ function subscribeScroll(cb: () => void) {
     window.removeEventListener("resize", cb);
   };
 }
-const pastHero = () => window.scrollY > window.innerHeight * 0.75;
+/** True once the pinned hero story has scrolled away. */
+const pastHero = () => {
+  const hero = document.getElementById("top");
+  const end = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.9 : window.innerHeight * 0.75;
+  return window.scrollY > end;
+};
 
 /** Nav inside the hero frame. */
 export function LandingNav() {
   return (
     <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 py-5 text-[#f3efe9] sm:px-8 sm:py-6">
-      <a href="#top" aria-label="C.O.M.M.IT" className="[&_svg]:text-[#f3efe9]">
+      <a href="#top" aria-label="REFRACT" className="[&_svg]:text-[#f3efe9]">
         <Logo className="text-[#f3efe9]" />
       </a>
       <Links className="hidden text-[#f3efe9]/80 lg:flex" />
@@ -85,7 +90,7 @@ export function FloatingNav() {
           className="fixed inset-x-0 top-3 z-50 flex justify-center px-3"
         >
           <div className="flex w-full max-w-3xl items-center justify-between gap-3 rounded-full border border-line-strong bg-surface/80 py-1.5 pl-4 pr-1.5 text-ink shadow-[0_20px_60px_-25px_rgba(0,0,0,0.55)] backdrop-blur-xl">
-            <a href="#top" aria-label="C.O.M.M.IT">
+            <a href="#top" aria-label="REFRACT">
               <Logo />
             </a>
             <nav className="hidden items-center gap-1 text-[13.5px] text-ink-2 md:flex">

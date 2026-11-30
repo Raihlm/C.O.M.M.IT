@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Every document lives under users/{uid}/… and only its owner can read or write it.
+// Recursive wildcards match zero or more segments, so this covers users/{uid} itself,
+// users/{uid}/meta/profile, users/{uid}/chats/{chatId}/messages/{msgId}, etc.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

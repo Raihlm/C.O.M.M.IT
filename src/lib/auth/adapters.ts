@@ -45,13 +45,13 @@ export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
 export const normalizeUsername = (u: string) => u.trim().toLowerCase();
 
 /** Username-only accounts are backed by a non-routable synthetic email (RFC 2606 ".invalid"). */
-const USERNAME_DOMAIN = "users.commit.invalid";
+const USERNAME_DOMAIN = "users.refract.invalid";
 const usernameToEmail = (u: string) => `${normalizeUsername(u)}@${USERNAME_DOMAIN}`;
 const emailToUsername = (email?: string | null) =>
   email && email.endsWith("@" + USERNAME_DOMAIN) ? email.slice(0, -USERNAME_DOMAIN.length - 1) : null;
 
 /** Lets the profile bootstrap pick up the name typed during registration. */
-export const PENDING_PROFILE_KEY = "commit:pending-profile";
+export const PENDING_PROFILE_KEY = "refract:pending-profile";
 function rememberPendingProfile(displayName: string, username: string) {
   try {
     sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify({ displayName, username }));
@@ -135,8 +135,8 @@ interface LocalUserRec {
   salt: string;
   hash: string;
 }
-const USERS_KEY = "commit:local:users";
-const SESSION_KEY = "commit:local:session";
+const USERS_KEY = "refract:local:users";
+const SESSION_KEY = "refract:local:session";
 
 async function sha256(text: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));

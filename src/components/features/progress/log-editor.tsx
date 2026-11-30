@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/prefs";
 import type { ActivityLog, LogResult, Track } from "@/lib/types";
 import { useResetOnOpen } from "@/lib/use-form";
 import { todayKey } from "@/lib/utils";
+import { COL } from "@/lib/data/collections";
 
 interface FormState {
   title: string;
@@ -96,8 +97,8 @@ export function LogEditor({
       minutes: form.minutes ? Math.max(0, Number(form.minutes)) || undefined : undefined,
       energy: form.energy,
     };
-    if (log) store.update<ActivityLog>("logs", log.id, data);
-    else store.add<ActivityLog>("logs", data);
+    if (log) store.update<ActivityLog>(COL.logs, log.id, data);
+    else store.add<ActivityLog>(COL.logs, data);
 
     if (selectedTrack) {
       const patch: Partial<Track> = { lastActivityAt: Date.now() };
@@ -114,7 +115,7 @@ export function LogEditor({
 
   const remove = () => {
     if (!log || !confirm(t.common.confirmDelete)) return;
-    store.remove("logs", log.id);
+    store.remove(COL.logs, log.id);
     toast(t.common.deleted);
     onClose();
   };

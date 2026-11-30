@@ -1,7 +1,7 @@
 import type { BaseDoc } from "../types";
 import { applyQuery, DataStore, type BatchOp, type QueryOpts } from "./store";
 
-const PREFIX = "commit:data:";
+const PREFIX = "refract:data:";
 
 /** localStorage backend used when Firebase isn't configured ("local mode"). */
 export class LocalStore extends DataStore {
