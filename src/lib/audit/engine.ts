@@ -1,6 +1,5 @@
-/* TypeScript audit engine — the reference implementation and offline fallback for the
- * Go engine (internal/audit/engine.go). Keep both in lock-step: same thresholds, same
- * rounding, same flag order. internal/audit/testdata/{input,expected}.json pins them. */
+/* Audit engine: pure functions shared by the server routes (/api/audit, /api/metrics)
+ * and the in-browser fallback, so both always produce identical results. */
 import { STALE_DAYS, type AuditFlag, type AuditInput, type AuditMetrics, type AuditResult, type AuditScores } from "./types";
 
 const DAY = 86_400_000;

@@ -94,7 +94,7 @@ const compactLog = (l: ActivityLog) => ({
   energy: l.energy,
 });
 
-/** Runs the audit engine (Go on Vercel, TypeScript locally) over the user's data. */
+/** Runs the audit engine (server route, browser fallback) over the user's data. */
 async function audit(ctx: ToolContext) {
   const input = await auditInputFromStore(ctx.store, ctx.profile);
   return runAudit(input);

@@ -10,7 +10,7 @@ Spesifikasi lengkap ada di [ENG.MD](ENG.MD). Jejak kerja agent ada di [AUDIT-AGE
 | --- | --- |
 | Frontend | Next.js 16 (App Router, Turbopack, Cache Components), React 19, TypeScript |
 | Styling & motion | Tailwind CSS 4, Motion (Framer Motion), Lenis, React Three Fiber + postprocessing |
-| Backend | Route handler Next.js (`/llm/gemini`) + fungsi serverless Go (`/api/audit`, `/api/metrics`) |
+| Backend | Route handler Next.js (TypeScript): `/api/audit`, `/api/metrics`, `/api/ai/gemini` — jalan sebagai serverless function di Vercel |
 | Auth & DB | Firebase Auth (Google + username/email) & Cloud Firestore — atau **mode lokal** (localStorage) |
 | AI | Gemini `gemini-3.1-flash-lite` (lewat server) atau Qwen di Ollama (langsung dari browser), dengan tool calling gaya MCP |
 
@@ -58,7 +58,7 @@ Semua data user ada di bawah `users/{uid}/…` (rules hanya mengizinkan pemilikn
 
 ## AI
 
-**Gemini (cloud).** Isi `GEMINI_API_KEY` di `.env.local` (kunci hanya dipakai di server). Browser memanggil `/llm/gemini`; kalau Firebase aktif, route ini memverifikasi Firebase ID token dulu. Model default bisa diganti di **Pengaturan → AI**.
+**Gemini (cloud).** Isi `GEMINI_API_KEY` di `.env.local` (kunci hanya dipakai di server). Browser memanggil `/api/ai/gemini`; kalau Firebase aktif, route ini memverifikasi Firebase ID token dulu. Model default bisa diganti di **Pengaturan → AI**.
 
 **Ollama (lokal).** Browser memanggil Ollama langsung (default `http://localhost:11434`).
 
@@ -73,45 +73,32 @@ Lalu pilih model dan engine di **Pengaturan → AI** (ada tombol *Tes koneksi*).
 
 **Tools gaya MCP.** Agent memanggil tool yang membaca/menulis data user, antara lain `getOverview`, `fetchRecentLogs`, `createTodoTasks`, `auditCashflow`, `updateKnowledgeNode`, `flagBurnoutRisk`, `runAudit`, `saveDayReview` ([src/lib/ai/tools.ts](src/lib/ai/tools.ts)). Tool dijalankan di browser dengan sesi user, jadi tunduk pada rules Firestore yang sama.
 
-## Mesin audit (Go + fallback TypeScript)
+## Mesin audit
 
-Skor 0–100 per pilar (Aktivitas, Knowledge, Arus kas, Energi) dan flag (burnout, target minimal melorot, kebocoran belanja, alokasi high-risk/FOMO, kursus terbengkalai, dst.) dihitung oleh:
+Skor 0–100 per pilar (Aktivitas, Knowledge, Arus kas, Energi) dan flag (burnout, target minimal melorot, kebocoran belanja, alokasi high-risk/FOMO, kursus terbengkalai, dst.) dihitung oleh satu mesin TypeScript: [src/lib/audit/engine.ts](src/lib/audit/engine.ts).
 
-- [internal/audit](internal/audit) — implementasi Go, dipakai fungsi Vercel [api/audit.go](api/audit.go) dan [api/metrics.go](api/metrics.go).
-- [src/lib/audit/engine.ts](src/lib/audit/engine.ts) — implementasi TypeScript dengan aturan yang sama, dipakai otomatis kalau `/api/audit` tidak tersedia (mis. saat `next dev`). UI menampilkan chip *Mesin Go* / *Mesin lokal*.
-
-Kesetaraan keduanya dijaga oleh fixture bersama: [internal/audit/testdata/expected.json](internal/audit/testdata/expected.json) dihasilkan mesin TypeScript dari `input.json`, lalu dicek oleh test Go.
+- **Server:** route [src/app/api/audit/route.ts](src/app/api/audit/route.ts) (hasil lengkap) dan [src/app/api/metrics/route.ts](src/app/api/metrics/route.ts) (angka mentah saja). Keduanya hanya menerima `POST` berisi `AuditInput` (maks. 1 MiB, `today` wajib `YYYY-MM-DD`, `windowDays` maks. 90) — validasinya di [src/lib/audit/http.ts](src/lib/audit/http.ts).
+- **Fallback:** kalau server tidak terjangkau (offline/timeout 4 detik), mesin yang sama dijalankan di browser. Chip di panel audit menampilkan *Mesin server* / *Mesin lokal*.
 
 ```bash
-go test ./internal/audit/...
-
-# Menjalankan fungsi Go saat development:
-go run ./tools/devserver                                   # http://localhost:8787
-AUDIT_DEV_URL=http://localhost:8787 npm run dev            # bash
-$env:AUDIT_DEV_URL="http://localhost:8787"; npm run dev    # PowerShell
+curl -X POST http://localhost:3000/api/audit -H "Content-Type: application/json"   -d '{"today":"2026-12-05","windowDays":14,"dailyBudget":100000,"maxRiskPct":20}'
 ```
-
-Kalau aturan audit diubah, ubah **kedua** implementasi dan buat ulang `expected.json` dari mesin TypeScript.
 
 ## Deploy ke Vercel
 
 1. Import repo ke Vercel (framework: Next.js).
 2. Isi environment variables: semua `NEXT_PUBLIC_FIREBASE_*`, `GEMINI_API_KEY`, opsional `GEMINI_MODEL`.
-3. File `api/*.go` otomatis jadi fungsi Go ([runtime Go Vercel](https://vercel.com/docs/functions/runtimes/go) masih berstatus Beta); `go.mod` ada di root.
-4. Folder `/api` sengaja hanya untuk Go. Proxy Gemini milik Next.js ada di `/llm/gemini`, karena ada laporan route API Next.js tidak jalan kalau berbagi `/api` dengan fungsi Go ([thread komunitas Vercel](https://community.vercel.com/t/next-js-api-routes-do-not-work-when-go-function-is-present/8131)).
-5. Kalau fungsi Go gagal di-deploy, aplikasi tetap berjalan dengan mesin audit TypeScript.
+3. Semua route di `src/app/api` otomatis jadi serverless function — tidak perlu runtime lain.
 
 ## Struktur folder
 
 ```
-api/                    fungsi serverless Go (Vercel)
-internal/audit/         mesin audit Go + test paritas
-tools/devserver/        server lokal untuk fungsi Go
-src/app/                landing (/), halaman app di (app)/, proxy Gemini di llm/gemini
+src/app/                landing (/), halaman app di (app)/
+src/app/api/            backend: audit, metrics, proxy Gemini (ai/gemini)
 src/components/landing/ hero 3D laser-bounce (R3F), section, kartu auth
 src/components/features/ dashboard (Orbit Hub), today, progress, knowledge, finance, coach, settings
 src/lib/ai/             agent loop, provider (Gemini/Ollama), tools, persona
-src/lib/audit/          mesin audit TS, perakit input, runner (Go → fallback lokal)
+src/lib/audit/          mesin audit, perakit input, validasi request, runner (server → fallback browser)
 src/lib/data/           DataStore: Firestore atau localStorage, nama collection
 src/lib/domain/         logika domain (finance, knowledge, progress, data awal)
 src/lib/i18n/           kamus EN / ID

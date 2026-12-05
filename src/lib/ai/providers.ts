@@ -74,7 +74,7 @@ async function geminiChat(cfg: ProviderConfig, req: ChatRequest, json?: { schema
   const token = await cfg.getIdToken();
   let res: Response;
   try {
-    res = await fetch("/llm/gemini", {
+    res = await fetch("/api/ai/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ model: cfg.profile.geminiModel, system: req.system, messages: req.messages, tools: req.tools, json }),

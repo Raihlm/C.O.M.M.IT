@@ -12,7 +12,7 @@ import { assembleAuditInput } from "./input";
 import { runAudit, type AuditRun } from "./run";
 import type { AuditFlag } from "./types";
 
-/** Live audit of the signed-in user's data (Go engine when deployed, local engine otherwise). */
+/** Live audit of the signed-in user's data (server route, browser fallback when offline). */
 export function useAudit() {
   const today = useToday();
   const { profile } = useProfile();

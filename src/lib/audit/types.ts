@@ -1,6 +1,5 @@
-/* Audit engine contract. The Go functions in /api (audit.go, metrics.go) and the
- * TypeScript fallback in ./engine.ts implement exactly this shape; internal/audit/
- * testdata holds a fixture both are checked against. Dates are local "YYYY-MM-DD". */
+/* Audit engine contract, used by ./engine.ts, the /api/audit + /api/metrics routes and
+ * the AI tools. Dates are local "YYYY-MM-DD". */
 
 export interface AuditDay {
   date: string;

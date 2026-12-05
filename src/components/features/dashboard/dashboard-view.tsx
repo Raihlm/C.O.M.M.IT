@@ -632,7 +632,7 @@ function AuditPanel() {
         </h2>
         {run && (
           <Chip tone="outline" icon={<Cpu className="size-3" />}>
-            {run.engine === "go" ? p.engine.go : p.engine.local}
+            {run.engine === "server" ? p.engine.server : p.engine.local}
           </Chip>
         )}
       </div>

@@ -135,7 +135,7 @@ export const en = {
         },
         audit: {
           name: "Audit",
-          desc: "Scores every pillar and flags burnout risk, spending leaks and abandoned courses — computed by a Go audit engine.",
+          desc: "Scores every pillar and flags burnout risk, spending leaks and abandoned courses — computed by the audit engine on the server.",
         },
         coach: {
           name: "AI Coach",
@@ -289,7 +289,7 @@ export const en = {
         title: "Audit insight",
         overall: "Overall score",
         pillars: { activity: "Activity", knowledge: "Knowledge", cashflow: "Cashflow", wellbeing: "Wellbeing" },
-        engine: { go: "Go engine", local: "Local engine" },
+        engine: { server: "Server engine", local: "Local engine" },
         noFlags: "No red flags right now. Keep the streak honest.",
         noData: "Not enough data yet — log a few days first.",
         discuss: "Discuss with Bro-Mentor",

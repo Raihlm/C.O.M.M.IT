@@ -67,9 +67,25 @@ Verifikasi: type check, ESLint, dan build produksi lulus; paritas mesin TS vs fi
 
 ---
 
-## Milestone berikutnya
+## Milestone berikutnya (sesi 2 — sebagian sudah tidak berlaku, lihat sesi 3)
 1. Jalankan `go test ./internal/audit/...` (install Go 1.24+) dan perbaiki kalau ada yang gagal kompilasi.
 2. Isi `.env.local`, aktifkan Google + Email/Password di Firebase Auth, deploy `firestore.rules`, coba login Google.
 3. Install ulang Ollama, tarik model Qwen, tes dari **Pengaturan → AI → Tes koneksi**.
 4. Deploy ke Vercel; pastikan chip audit menampilkan "Mesin Go" (artinya `/api/audit` jalan).
 5. Diskusikan target 5 miliar + strategi utang 2 miliar dengan AI coach, lalu simpan sebagai goal.
+
+---
+
+## 2026-12-05 — Sesi 3
+
+**User:** "di refactor ajade backendnya ke type script gausah pake go dll."
+
+**Perubahan requirement:** backend **tidak lagi memakai Go** (menggantikan poin *Go Serverless Functions* di `ENG.MD`). Semua backend jadi route handler Next.js TypeScript.
+
+**Agent:** Menghapus semua kode Go; membuat `/api/audit` & `/api/metrics` di TypeScript memakai mesin audit yang sama dengan fallback browser; memindahkan proxy Gemini ke `/api/ai/gemini`; update README & log. Type check, lint, build, smoke test endpoint, dan cek dashboard lolos.
+
+## Milestone berikutnya (diperbarui)
+1. Isi `.env.local`, aktifkan Google + Email/Password di Firebase Auth, deploy `firestore.rules`, coba login Google.
+2. Install ulang Ollama, tarik model Qwen, tes dari **Pengaturan → AI → Tes koneksi**.
+3. Deploy ke Vercel; pastikan chip audit menampilkan "Mesin server".
+4. Diskusikan target 5 miliar + strategi utang 2 miliar dengan AI coach, lalu simpan sebagai goal.

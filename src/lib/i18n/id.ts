@@ -137,7 +137,7 @@ export const id: Dict = {
         },
         audit: {
           name: "Audit",
-          desc: "Menilai setiap pilar dan menandai risiko burnout, kebocoran pengeluaran, serta kursus yang terbengkalai — dihitung oleh mesin audit Go.",
+          desc: "Menilai setiap pilar dan menandai risiko burnout, kebocoran pengeluaran, serta kursus yang terbengkalai — dihitung oleh mesin audit di server.",
         },
         coach: {
           name: "AI Coach",
@@ -291,7 +291,7 @@ export const id: Dict = {
         title: "Insight audit",
         overall: "Skor keseluruhan",
         pillars: { activity: "Aktivitas", knowledge: "Knowledge", cashflow: "Arus kas", wellbeing: "Energi" },
-        engine: { go: "Mesin Go", local: "Mesin lokal" },
+        engine: { server: "Mesin server", local: "Mesin lokal" },
         noFlags: "Belum ada tanda bahaya. Jaga streak-nya tetap jujur.",
         noData: "Datanya belum cukup — catat beberapa hari dulu.",
         discuss: "Bahas dengan Bro-Mentor",

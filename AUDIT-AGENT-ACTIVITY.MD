@@ -105,3 +105,26 @@ Log setiap keputusan arsitektur, file yang dibuat/diubah, perubahan skema databa
 - Fungsi Go belum pernah dikompilasi di sini (lihat atas).
 - Ollama di mesin user error `llama-server binary not found` → perlu install ulang Ollama (di luar kode project).
 - Mode cloud butuh `.env.local` (Firebase + `GEMINI_API_KEY`) dan deploy rules Firestore.
+
+---
+
+## 2026-12-05 — Sesi 3: backend full TypeScript (Go dihapus)
+
+### Keputusan arsitektur
+- Atas permintaan user, **seluruh backend Go dihapus**; backend sekarang hanya route handler Next.js (TypeScript), jalan sebagai serverless function biasa di Vercel. Ini juga menghilangkan ketergantungan pada runtime Go Vercel (Beta) dan konflik `/api` Next.js vs Go.
+- `/api/audit` (hasil lengkap) dan `/api/metrics` (metrics saja) memakai mesin yang sama dengan fallback browser (`src/lib/audit/engine.ts`) → satu sumber aturan, tidak perlu lagi fixture paritas.
+- Validasi request dipindah dari `internal/audit/http.go` ke `src/lib/audit/http.ts`: hanya POST (Next.js otomatis 405 untuk method lain), body maks. 1 MiB (413), `today` wajib tanggal valid `YYYY-MM-DD` (400), `windowDays` dijepit 0–90, array yang hilang dinormalkan jadi `[]`, header `Cache-Control: no-store`.
+- Runner (`src/lib/audit/run.ts`): selalu coba server dulu (timeout 4 detik), fallback ke browser kalau gagal. Label engine `go` → `server` ("Mesin server" / "Server engine").
+- Proxy Gemini kembali ke `/api/ai/gemini` (alasan memindahkannya ke `/llm` sudah tidak ada).
+
+### File
+- Dibuat: `src/lib/audit/http.ts`, `src/app/api/audit/route.ts`, `src/app/api/metrics/route.ts`.
+- Dipindah: `src/app/llm/gemini/route.ts` → `src/app/api/ai/gemini/route.ts`.
+- Dihapus: `api/audit.go`, `api/metrics.go`, `internal/audit/**` (engine, http, types, test, testdata), `tools/devserver/main.go`, `go.mod`.
+- Diubah: `src/lib/audit/{run,engine,types,use-audit}.ts` (komentar + label engine), `src/lib/ai/{providers,tools}.ts`, `src/components/features/dashboard/dashboard-view.tsx`, `src/lib/i18n/{en,id}.ts`, `next.config.ts` (rewrite `AUDIT_DEV_URL` dihapus), `README.md`.
+
+### Verifikasi
+- `npx tsc --noEmit` ✅ · `npx eslint src next.config.ts` ✅ · `npx next build` ✅ (route: `/api/ai/gemini`, `/api/audit`, `/api/metrics` dinamis + 10 halaman statis).
+- Smoke test `curl` di dev server: `POST /api/audit` 200 (hasil lengkap), `POST /api/metrics` 200, tanggal invalid → 400, `GET /api/audit` → 405, `POST /api/ai/gemini` tanpa key → 503.
+- Dashboard (Edge headless): panel audit menampilkan chip **"Mesin server"**, hanya 3 request audit (tidak ada request storm).
+- Insiden dev: setelah `next build` + menghapus `.next/dev/types` di antara sesi, dev server lama memicu **loop full-reload** (31 reload / 6 detik, `ERR_INSUFFICIENT_RESOURCES`). Penyebabnya cache dev basi, bukan kode: hapus `.next` + restart dev → 1 load normal.
